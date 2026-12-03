@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -28,6 +29,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.RoundCap
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Polyline
@@ -47,6 +49,15 @@ fun WalkRouteMap(route: List<Coordinates>, modifier: Modifier = Modifier) {
     val cameraPositionState = rememberCameraPositionState()
     val padding = with(LocalDensity.current) { AppSpacing.xxl.roundToPx() }
     var isLoaded by remember { mutableStateOf(false) }
+    val routeStart = AppTheme.colors.routeStart
+    val routeEnd = AppTheme.colors.routeEnd
+    // Lite mode ignores gradient spans, so each segment is its own polyline in an interpolated colour.
+    val segments = remember(points, routeStart, routeEnd) {
+        val last = (points.size - 2).coerceAtLeast(1)
+        points.zipWithNext().mapIndexed { index, (from, to) ->
+            listOf(from, to) to lerp(routeStart, routeEnd, index.toFloat() / last)
+        }
+    }
     // CameraUpdateFactory only works once the map exists, so the camera moves after it has loaded.
     LaunchedEffect(points, isLoaded) {
         if (!isLoaded) return@LaunchedEffect
@@ -72,7 +83,15 @@ fun WalkRouteMap(route: List<Coordinates>, modifier: Modifier = Modifier) {
             onMapClick = {},
             onMapLoaded = { isLoaded = true },
         ) {
-            Polyline(points = points, color = AppTheme.colors.action)
+            segments.forEach { (segment, color) ->
+                // Round caps close the gaps where neighbouring segments meet at an angle.
+                Polyline(
+                    points = segment,
+                    color = color,
+                    startCap = RoundCap(),
+                    endCap = RoundCap(),
+                )
+            }
         }
     }
 }
