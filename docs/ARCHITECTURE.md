@@ -35,6 +35,7 @@ com.example.walklogger
 │   │                          and minus, so it parses back in any locale); WalkTimesState + WalkTimesEditor hold the date and
 │   │                          times both forms share (duration, the time save blockers, passing the times on to the weather),
 │   │                          and HandlerSelectionEditor the handler chips the new-walk, after-walk and past-walk screens share;
+│   │                          SaveRules holds the SaveBlocker reasons a form can't save and the notes length limit;
 │   │                          newwalk/ NewWalkViewModel + NewWalkScreen (handler and equipment cards; StartWalkButton and Log a past
 │   │                          walk at the bottom; the first
 │   │                          Start walk asks for precise location, then starts the walk whatever the answer);
@@ -44,7 +45,7 @@ com.example.walklogger
 │   │                          in a bottom bar; system back asks to discard; showing an active walk resumes its tracking);
 │   │                          finishwalk/ FinishWalkViewModel + FinishWalkScreen for the just-finished walk: FinishWalkSummaryCard (dog and
 │   │                          handlers with Change for the handler chips, times and weather each with an Edit/Done toggle), then
-│   │                          WalkRouteMap with the route within the times as edited, above the shared form; the close cross confirms, then discards the walk through DiscardWalkUseCase;
+│   │                          WalkRouteMap with the route within the times as edited and its distance, above the shared form; the close cross confirms, then discards the walk through DiscardWalkUseCase;
 │   │                          pastwalk/ LogPastWalkViewModel + LogPastWalkScreen (date/times, handlers, rating, stool, optional ratings,
 │   │                          equipment, weather, behaviour, medical, notes); the same screen edits a logged walk when the route
 │   │                          carries a walkId, pushed on top of that walk's detail screen so saving or closing returns there;
@@ -66,16 +67,16 @@ com.example.walklogger
 │   │                          an edited walk only fetches through the button;
 │   │                          the chosen day travels as a route argument into both form ViewModels
 │   ├── calendar/              CalendarViewModel + CalendarUiState (month, selected day, per-day walk count and
-│   │                          rounded rating); CalendarScreen composed from component/ (MonthNavigator with a Today button off the
+│   │                          rounded rating, the selected day's total time and distance); CalendarScreen composed from component/ (MonthNavigator with a Today button off the
 │   │                          current month, MonthGrid with a rating face per rated day) and the shared DayWalks sheet;
 │   │                          a walk card opens the walk's detail screen, AddWalkFab logs a walk on the selected day
 │   ├── walkdetail/            WalkDetailViewModel + WalkDetailScreen: the read-only view of a logged walk as cards (WalkHeroCard
 │   │                          with date, times, dog, handlers, equipment and the rating face; WalkRouteMap with the route
-│   │                          within the stored times; weather; stool; mood & focus bars; behaviour
+│   │                          within the stored times and its distance; weather; stool; mood & focus bars; behaviour
 │   │                          and health concerns; notes, dashed when empty), opened from a walk row on Log or Calendar;
 │   │                          Edit pushes LogPastWalkScreen, Delete walk deletes it (AppConfirmDialog confirms first) and back returns to
 │   │                          the tab; component/ holds WalkHeroCard and DetailPlaceholder
-│   ├── patterns/              placeholder, same shape as calendar
+│   ├── patterns/              placeholder tab: PatternsViewModel + PatternsUiState, PatternsScreen and navigation/ only
 │   ├── settings/              SettingsViewModel + SettingsScreen, pushed from Log's header: LocationSetting is a card whose
 │   │                          StatusTag shows whether location is allowed, and lets the user allow it later (dialog or system settings, through
 │   │                          rememberAllowLocation), rereading the permission on resume; ThemeSetting picks Light, Dark
@@ -88,7 +89,8 @@ com.example.walklogger
 │                              Add dog / Save changes in a bottom bar, Delete dog under the card when editing)
 │
 ├── domain/                    optional use cases (pure Kotlin, injectable); ObserveWalkHistoryUseCase gives Log and
-│                              Calendar the active dog's completed walks; FetchWalkWeatherUseCase fetches the weather for
+│                              Calendar the active dog's completed walks and ObserveWalkDistancesUseCase their distances
+│                              (routes within each walk's times; walks without a route are left out); FetchWalkWeatherUseCase fetches the weather for
 │                              the hour containing a walk's middle, from the active walk's start position, the device location
 │                              or else the saved place (also when the device lookup throws), and only for times
 │                              WeatherRepository can still reach;
@@ -110,7 +112,8 @@ com.example.walklogger
 │   │                          WeatherCondition and the TemperatureBand derived from °C, ThemeMode) – no Android deps;
 │   │                          StoolEdits holds the stool answer rules the forms and the timer share; WalkDays gives a
 │   │                          walk's start day and time and groups walks by day, for Log and Calendar; RoutePoint is a
-│   │                          position recorded during an active walk, and `within` hides those outside the walk's times
+│   │                          position recorded during an active walk, `within` hides those outside the walk's times and
+│   │                          `distanceMeters` gives a route's length (haversine)
 │   ├── data/                  WalkRepository / DogRepository / HandlerRepository / BehaviourIssueRepository /
 │   │                          MedicalConcernRepository interfaces + Room-backed implementations, mappers;
 │   │                          WeatherRepository (Open-Meteo forecast, WMO codes mapped in WeatherMappers, and how far back
@@ -139,9 +142,12 @@ com.example.walklogger
 │                              picking between them, fixed stool swatches, AppSpacing/AppRadius/AppSize tokens)
 │                              + shared composables (WalkLoggerHeader, HeaderIconButton, DogBadge,
 │                              SectionLabel, SegmentedToggle, PillButton (Filled, Outlined, Inverse) / EditDonePillButton, StatusTag, RatingFace, AppSwitch, DashedButton,
-│                              AddWalkFab, DayHeading (and dayTitle), DayWalks, WalkTimeline, WalkCard and their TimelineWalk model, EquipmentChip,
+│                              AddWalkFab, DayHeading (and dayTitle; the day's count, total time, distance and average rating),
+│                              DayWalks, WalkTimeline, WalkCard and their TimelineWalk model, EquipmentChip,
 │                              AppButton, AppTextField, AppPickerField, AppDateField, EmptyTabContent, AppSnackbarHost,
-│                              AppConfirmDialog for discard and delete confirmations; addWalkClick decides what
+│                              WalkRouteMap (the route from routeStart to routeEnd with start and end markers),
+│                              AppConfirmDialog for discard and delete confirmations, AppInfoDialog for a message that
+│                              must be acknowledged with OK; addWalkClick decides what
 │                              AddWalkFab does on Log and Calendar; LocationPermissionRequest shows the system dialog and
 │                              rememberAllowLocation picks between it and the app's system settings once Android stops showing it)
 │                              + message/UserMessageState, the message a ViewModel combines into its UiState,
@@ -198,6 +204,8 @@ com.example.walklogger
   share the same roles.
   Two exceptions stay fixed whatever the theme: stool swatches, which depict real colours, and the
   rating faces (`res/drawable/rating_*.xml`, drawn by `RatingFace`), which keep the colours drawn into them.
+  The route roles `routeStart` and `routeEnd` are roles like any other, but have the same colour in
+  light and dark, since the map itself is not themed.
 
 ## Adding a feature
 
@@ -212,7 +220,9 @@ com.example.walklogger
 ## Next steps (not yet implemented)
 
 - Pausing a timed walk; the timer screen only ends it.
-- A foreground service so the walk survives the process being killed with a notification to end it
-  from (elapsed time is already derived from the stored start, so the timer itself is correct after a restart).
+- An End walk action in `WalkLocationService`'s notification, which today only shows that the walk is
+  being tracked.
+- Restarting tracking on its own after the process is killed: the service is not sticky, so tracking only
+  resumes when the walk is shown again (elapsed time is derived from the stored start, so the timer is correct).
 - Bundle a condensed display font (see `Type.kt`).
 - Split `core/*` and `feature/*` into Gradle modules once the app grows.
