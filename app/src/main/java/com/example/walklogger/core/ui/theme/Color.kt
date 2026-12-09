@@ -31,6 +31,8 @@ private val WarnSoft = Color(0xFFFBEBD3) // selected health concern
 private val WarnOnSoft = Color(0xFF6B3F06)
 private val WarnOutline = Color(0xFFD9963A)
 private val Danger = Color(0xFFB3261E) // "Delete walk" / "Delete dog"
+private val RouteStart = Color(0xFFFD4783)
+private val RouteEnd = Color(0xFF1CD8D2)
 
 private val DisabledSurface = Color(0xFFEEECE7)
 private val DisabledContent = Color(0xFF9A9EA4)
@@ -107,6 +109,11 @@ class AppColors(
     val ratingTints: List<Color>,
     /** Eyes and mouth on the rating faces. */
     val ratingFaceInk: Color,
+    /** Route on the map, a gradient from [routeStart] to [routeEnd]. */
+    val routeStart: Color,
+    val routeEnd: Color,
+    /** Ring around the start and end dots on the route. */
+    val routeMarkerOutline: Color,
 )
 
 internal val LightAppColors = AppColors(
@@ -150,6 +157,9 @@ internal val LightAppColors = AppColors(
         Color(0xFF4CAF68), // 7 very happy
     ),
     ratingFaceInk = Color(0xFF3B2A12),
+    routeStart = RouteStart,
+    routeEnd = RouteEnd,
+    routeMarkerOutline = Surface,
 )
 
 internal val DarkAppColors = AppColors(
@@ -187,6 +197,10 @@ internal val DarkAppColors = AppColors(
     // Same faces in both themes, so the rating reads the same.
     ratingTints = LightAppColors.ratingTints,
     ratingFaceInk = LightAppColors.ratingFaceInk,
+    // The lite mode map stays light in the dark theme, so the route keeps its light colours.
+    routeStart = LightAppColors.routeStart,
+    routeEnd = LightAppColors.routeEnd,
+    routeMarkerOutline = LightAppColors.routeMarkerOutline,
 )
 
 // Stool swatches: unchanged. The redesign uses the same hues.
