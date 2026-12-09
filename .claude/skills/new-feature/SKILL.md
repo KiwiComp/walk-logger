@@ -42,7 +42,8 @@ Share the plan in Swedish. Keep it short. Use these headings:
 - **Gren**: a branch name following the Git section in CLAUDE.md.
 - **Öppna frågor**: anything still undecided. Leave the heading out if there is nothing.
 
-Only the plan is in Swedish. Code, comments, string keys and the rest of the conversation are not.
+The plan and the rest of the conversation are in Swedish. Code, comments, string keys and other
+repository content are in English.
 
 ## 4. Confirm
 

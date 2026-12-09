@@ -1,4 +1,4 @@
-package com.example.walklogger.feature.logwalk.finishwalk.component
+package com.example.walklogger.feature.logwalk.finishwalk
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,8 +29,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.walklogger.R
 import com.example.walklogger.core.ui.component.EditDonePillButton
-import com.example.walklogger.core.ui.component.PillButton
-import com.example.walklogger.core.ui.component.PillButtonStyle
 import com.example.walklogger.core.ui.component.durationWithDistance
 import com.example.walklogger.core.ui.theme.AppRadius
 import com.example.walklogger.core.ui.theme.AppSpacing

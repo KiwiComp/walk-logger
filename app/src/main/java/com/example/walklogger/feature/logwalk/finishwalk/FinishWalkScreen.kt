@@ -43,7 +43,6 @@ import com.example.walklogger.core.ui.theme.WalkLoggerTheme
 import com.example.walklogger.feature.logwalk.WalkFormActions
 import com.example.walklogger.feature.logwalk.component.WalkFormContent
 import com.example.walklogger.feature.logwalk.component.messageRes
-import com.example.walklogger.feature.logwalk.finishwalk.component.FinishWalkSummaryCard
 import com.example.walklogger.feature.logwalk.preview.LogWalkPreviewData
 import java.time.LocalDate
 import java.time.LocalTime
