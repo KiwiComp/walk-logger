@@ -11,7 +11,7 @@ weather at the time. Walks can be timed live or logged afterwards, and are brows
   weather can be corrected there, or the walk discarded.
 - **Route**: with precise location, a live walk records its route, also with the screen locked, and
   shows it on a map when finishing the walk and in the walk detail, drawn from pink at the start to
-  turquoise at the end. Points outside the walk's times are
+  turquoise at the end, with a dot at the start and a flag at the end. Points outside the walk's times are
   hidden, not deleted. Needs a [Maps API key](#maps-api-key).
 - **Distance**: the length of a recorded route in km, shown when finishing the walk, in the walk detail
   and in the day timeline, with the day's total next to its total time on Log and Calendar.

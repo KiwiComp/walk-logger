@@ -112,6 +112,8 @@ class AppColors(
     /** Route on the map, a gradient from [routeStart] to [routeEnd]. */
     val routeStart: Color,
     val routeEnd: Color,
+    /** Ring around the start and end dots on the route. */
+    val routeMarkerOutline: Color,
 )
 
 internal val LightAppColors = AppColors(
@@ -157,6 +159,7 @@ internal val LightAppColors = AppColors(
     ratingFaceInk = Color(0xFF3B2A12),
     routeStart = RouteStart,
     routeEnd = RouteEnd,
+    routeMarkerOutline = Surface,
 )
 
 internal val DarkAppColors = AppColors(
@@ -197,6 +200,7 @@ internal val DarkAppColors = AppColors(
     // The lite mode map stays light in the dark theme, so the route keeps its light colours.
     routeStart = LightAppColors.routeStart,
     routeEnd = LightAppColors.routeEnd,
+    routeMarkerOutline = LightAppColors.routeMarkerOutline,
 )
 
 // Stool swatches: unchanged. The redesign uses the same hues.
