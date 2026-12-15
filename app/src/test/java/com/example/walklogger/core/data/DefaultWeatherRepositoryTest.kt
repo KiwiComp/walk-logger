@@ -30,7 +30,7 @@ class DefaultWeatherRepositoryTest {
     private val clock = Clock.fixed(Instant.parse("2026-11-09T12:00:00Z"), ZoneOffset.UTC)
 
     @Test
-    fun `asks for the hour containing the time and maps the response`() = runTest {
+    fun `asks for the hour ending after the time and maps the response`() = runTest {
         val repository = DefaultWeatherRepository(api, clock, StandardTestDispatcher(testScheduler))
         val weather = repository.weatherAt(
             Coordinates(59.33, 18.07),
@@ -48,7 +48,21 @@ class DefaultWeatherRepositoryTest {
             ),
             weather,
         )
-        assertEquals(listOf("2026-11-08T10:00" to "2026-11-08T10:00"), api.requestedHours)
+        assertEquals(listOf("2026-11-08T11:00" to "2026-11-08T11:00"), api.requestedHours)
+    }
+
+    @Test
+    fun `a time on the hour asks for the next hour, across midnight too`() = runTest {
+        val repository = DefaultWeatherRepository(api, clock, StandardTestDispatcher(testScheduler))
+        repository.weatherAt(Coordinates(59.33, 18.07), Instant.parse("2026-11-08T10:00:00Z"))
+        repository.weatherAt(Coordinates(59.33, 18.07), Instant.parse("2026-11-08T23:30:00Z"))
+        assertEquals(
+            listOf(
+                "2026-11-08T11:00" to "2026-11-08T11:00",
+                "2026-11-09T00:00" to "2026-11-09T00:00",
+            ),
+            api.requestedHours,
+        )
     }
 
     @Test
@@ -75,6 +89,7 @@ class DefaultWeatherRepositoryTest {
             startHour: String,
             endHour: String,
             hourly: String,
+            models: String,
             windSpeedUnit: String,
             timeFormat: String,
             timezone: String,

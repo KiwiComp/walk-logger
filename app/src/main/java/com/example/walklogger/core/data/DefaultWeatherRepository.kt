@@ -27,7 +27,10 @@ class DefaultWeatherRepository @Inject constructor(
 
     override suspend fun weatherAt(coordinates: Coordinates, time: Instant): WalkWeather =
         withContext(ioDispatcher) {
-            val hour = HOUR_FORMAT.format(time.truncatedTo(ChronoUnit.HOURS))
+            // Open-Meteo sums precipitation over the hour before each timestamp.
+            val hour = HOUR_FORMAT.format(
+                time.truncatedTo(ChronoUnit.HOURS).plus(1, ChronoUnit.HOURS),
+            )
             val forecast = api.hourlyForecast(
                 latitude = coordinates.latitude,
                 longitude = coordinates.longitude,
