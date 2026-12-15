@@ -64,6 +64,7 @@ import com.example.walklogger.core.ui.component.PillButton
 import com.example.walklogger.core.ui.component.PillButtonStyle
 import com.example.walklogger.core.ui.component.WalkLoggerHeader
 import com.example.walklogger.core.ui.component.WalkRouteMap
+import com.example.walklogger.core.ui.component.label
 import com.example.walklogger.core.ui.message.UserMessageEffect
 import com.example.walklogger.core.ui.theme.AppRadius
 import com.example.walklogger.core.ui.theme.AppSpacing
@@ -71,7 +72,6 @@ import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
 import com.example.walklogger.feature.logwalk.component.StoolSwatch
 import com.example.walklogger.feature.logwalk.component.WeatherSummary
-import com.example.walklogger.feature.logwalk.component.label
 import com.example.walklogger.feature.logwalk.component.labelRes
 import com.example.walklogger.feature.walkdetail.component.DetailPlaceholder
 import com.example.walklogger.feature.walkdetail.component.WalkHeroCard

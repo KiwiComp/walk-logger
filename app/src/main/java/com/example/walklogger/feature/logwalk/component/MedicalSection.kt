@@ -7,6 +7,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.walklogger.R
 import com.example.walklogger.core.model.MedicalConcern
+import com.example.walklogger.core.ui.component.SelectableChip
+import com.example.walklogger.core.ui.component.SelectableChipSize
+import com.example.walklogger.core.ui.component.label
 import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
 import com.example.walklogger.feature.logwalk.preview.LogWalkPreviewData

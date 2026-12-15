@@ -28,6 +28,7 @@ import com.example.walklogger.core.ui.theme.AppRadius
 import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
+import com.example.walklogger.feature.patterns.StatsComparison
 import com.example.walklogger.feature.patterns.preview.PatternsPreviewData
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -44,60 +45,99 @@ private const val TENTHS = 10
 
 private val WholeHoursFrom = 100.hours
 
-/** The period in three numbers, compared with [previous] when there is an earlier period. */
+/** The walks in three numbers, held against [comparison]. */
 @Composable
-internal fun StatTiles(stats: WalkStats, previous: WalkStats?, modifier: Modifier = Modifier) {
+internal fun StatTiles(
+    stats: WalkStats,
+    comparison: StatsComparison?,
+    modifier: Modifier = Modifier,
+) {
     if (isLargeText()) {
         Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-            WalksTile(stats, previous, Modifier.fillMaxWidth())
-            TimeTile(stats, Modifier.fillMaxWidth())
-            RatingTile(stats, previous, Modifier.fillMaxWidth())
+            WalksTile(stats, comparison, Modifier.fillMaxWidth())
+            TimeTile(stats, comparison, Modifier.fillMaxWidth())
+            RatingTile(stats, comparison, Modifier.fillMaxWidth())
         }
     } else {
         Row(
             modifier = modifier.height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
         ) {
-            WalksTile(stats, previous, Modifier.weight(1f).fillMaxHeight())
-            TimeTile(stats, Modifier.weight(TIME_WEIGHT).fillMaxHeight())
-            RatingTile(stats, previous, Modifier.weight(1f).fillMaxHeight())
+            WalksTile(stats, comparison, Modifier.weight(1f).fillMaxHeight())
+            TimeTile(stats, comparison, Modifier.weight(TIME_WEIGHT).fillMaxHeight())
+            RatingTile(stats, comparison, Modifier.weight(1f).fillMaxHeight())
         }
     }
 }
 
 @Composable
-private fun WalksTile(stats: WalkStats, previous: WalkStats?, modifier: Modifier = Modifier) {
+private fun WalksTile(
+    stats: WalkStats,
+    comparison: StatsComparison?,
+    modifier: Modifier = Modifier,
+) {
     StatTile(
         label = stringResource(R.string.patterns_stat_walks),
         value = stats.walkCount.toString(),
-        caption = previous?.let {
-            val change = stats.walkCount - it.walkCount
-            changeLabel(direction = change, amount = abs(change).toString())
+        caption = when (comparison) {
+            is StatsComparison.PreviousPeriod -> {
+                val change = stats.walkCount - comparison.stats.walkCount
+                changeLabel(direction = change, amount = abs(change).toString())
+            }
+
+            is StatsComparison.AllInPeriod ->
+                stringResource(R.string.patterns_stat_of_all, comparison.stats.walkCount)
+
+            null -> null
         },
         modifier = modifier,
     )
 }
 
 @Composable
-private fun TimeTile(stats: WalkStats, modifier: Modifier = Modifier) {
+private fun TimeTile(
+    stats: WalkStats,
+    comparison: StatsComparison?,
+    modifier: Modifier = Modifier,
+) {
     StatTile(
         label = stringResource(R.string.patterns_stat_time),
         value = totalDurationLabel(stats.totalDuration),
-        caption = stringResource(
-            R.string.patterns_stat_average_duration,
-            formatDuration(stats.averageDuration),
-        ),
+        caption = if (comparison is StatsComparison.AllInPeriod) {
+            stringResource(
+                R.string.patterns_stat_all,
+                totalDurationLabel(comparison.stats.totalDuration),
+            )
+        } else {
+            stringResource(
+                R.string.patterns_stat_average_duration,
+                formatDuration(stats.averageDuration),
+            )
+        },
         modifier = modifier,
     )
 }
 
 @Composable
-private fun RatingTile(stats: WalkStats, previous: WalkStats?, modifier: Modifier = Modifier) {
+private fun RatingTile(
+    stats: WalkStats,
+    comparison: StatsComparison?,
+    modifier: Modifier = Modifier,
+) {
     StatTile(
         label = stringResource(R.string.patterns_stat_rating),
         value = stats.averageRating?.let { ratingLabel(it) }
             ?: stringResource(R.string.patterns_stat_no_rating),
-        caption = ratingChangeLabel(stats.averageRating, previous?.averageRating),
+        caption = when (comparison) {
+            is StatsComparison.PreviousPeriod ->
+                ratingChangeLabel(stats.averageRating, comparison.stats.averageRating)
+
+            is StatsComparison.AllInPeriod -> comparison.stats.averageRating?.let {
+                stringResource(R.string.patterns_stat_all, ratingLabel(it))
+            }
+
+            null -> null
+        },
         face = stats.averageRating?.roundToInt(),
         modifier = modifier,
     )
@@ -183,7 +223,7 @@ private fun StatTilesPreview() {
     WalkLoggerTheme {
         StatTiles(
             stats = overview.stats,
-            previous = overview.previousStats,
+            comparison = overview.comparison,
             modifier = Modifier
                 .background(AppTheme.colors.background)
                 .padding(AppSpacing.lg),

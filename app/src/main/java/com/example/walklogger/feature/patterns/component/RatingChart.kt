@@ -47,16 +47,33 @@ private val LineEdgeWidth = 1.dp
 private val GridWidth = 1.dp
 private val GridRatings = listOf(7, 4, 1)
 
-/** Every rated walk as a dot in its rating's colour, with a line through the weekly averages. */
+/**
+ * Every rated walk as a dot in its rating's colour, with a line through the weekly averages. While
+ * [isFiltered], the walks the filter leaves out are the pale [otherRatings].
+ */
 @Composable
-internal fun RatingChart(trend: RatingTrend, modifier: Modifier = Modifier) {
+internal fun RatingChart(
+    trend: RatingTrend,
+    otherRatings: List<RatingPoint>,
+    isFiltered: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val hasLine = trend.weeklyAverages.size > 1
     PatternsCard(
         title = stringResource(R.string.patterns_rating_chart),
         description = stringResource(
             when {
+                trend.walks.isEmpty() && isFiltered ->
+                    R.string.patterns_rating_chart_filtered_empty
+
                 trend.walks.isEmpty() -> R.string.patterns_rating_chart_empty
+
+                isFiltered && hasLine -> R.string.patterns_rating_chart_filtered
+
+                isFiltered -> R.string.patterns_rating_chart_filtered_no_line
+
                 hasLine -> R.string.patterns_rating_chart_description
+
                 else -> R.string.patterns_rating_chart_description_no_line
             },
         ),
@@ -65,6 +82,7 @@ internal fun RatingChart(trend: RatingTrend, modifier: Modifier = Modifier) {
         if (trend.walks.isNotEmpty()) {
             Plot(
                 trend = trend,
+                otherRatings = otherRatings,
                 hasLine = hasLine,
                 modifier = Modifier.padding(top = AppSpacing.lg),
             )
@@ -78,7 +96,12 @@ internal fun RatingChart(trend: RatingTrend, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Plot(trend: RatingTrend, hasLine: Boolean, modifier: Modifier = Modifier) {
+private fun Plot(
+    trend: RatingTrend,
+    otherRatings: List<RatingPoint>,
+    hasLine: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val colors = AppTheme.colors
     val textMeasurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.bodySmall.copy(color = colors.contentMuted)
@@ -117,6 +140,13 @@ private fun Plot(trend: RatingTrend, hasLine: Boolean, modifier: Modifier = Modi
                 start = Offset(plotLeft, y),
                 end = Offset(size.width, y),
                 strokeWidth = GridWidth.toPx(),
+            )
+        }
+        otherRatings.forEach {
+            drawCircle(
+                color = colors.outlineStrong,
+                radius = DotRadius.toPx(),
+                center = offsetOf(it),
             )
         }
         trend.walks.forEach { walk ->
@@ -169,7 +199,14 @@ private fun DateAxis(firstDay: LocalDate, lastDay: LocalDate, modifier: Modifier
 private fun RatingChartPreview() {
     WalkLoggerTheme {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
-            RatingChart(trend = checkNotNull(PatternsPreviewData.uiState.overview).ratingTrend)
+            listOf(PatternsPreviewData.uiState, PatternsPreviewData.filteredUiState).forEach {
+                val overview = checkNotNull(it.overview)
+                RatingChart(
+                    trend = overview.ratingTrend,
+                    otherRatings = overview.otherRatings,
+                    isFiltered = it.filter.criteria.isNotEmpty(),
+                )
+            }
         }
     }
 }

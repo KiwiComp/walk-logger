@@ -50,7 +50,7 @@ com.example.walklogger
 │   │                          equipment, weather, behaviour, medical, notes); the same screen edits a logged walk when the route
 │   │                          carries a walkId, pushed on top of that walk's detail screen so saving or closing returns there;
 │   │                          component/ holds the form pieces the screens share (WalkFormContent renders the shared
-│   │                          sections from rating to notes, FormSection (a card unless card = false, as on walk detail), SelectableChip,
+│   │                          sections from rating to notes, FormSection (a card unless card = false, as on walk detail),
 │   │                          BehaviourSection, MedicalSection, AddNameDialog and its AddHandlerDialog /
 │   │                          AddBehaviourIssueDialog / AddMedicalConcernDialog wrappers, RatingScale (rating faces), StoolSection (Yes/No; the
 │   │                          chevron folds the description into StoolSummary and opens it) with StoolDescriptors, StoolColourPicker and
@@ -76,10 +76,10 @@ com.example.walklogger
 │   │                          and health concerns; notes, dashed when empty), opened from a walk row on Log or Calendar;
 │   │                          Edit pushes LogPastWalkScreen, Delete walk deletes it (AppConfirmDialog confirms first) and back returns to
 │   │                          the tab; component/ holds WalkHeroCard and DetailPlaceholder
-│   ├── patterns/              PatternsViewModel (holds the WalkFilter) + PatternsUiState;
+│   ├── patterns/              PatternsViewModel (holds the WalkFilter, offers PatternsFilterOptions) + PatternsUiState;
 │   │                          List<Walk>.toOverview (PatternsOverviewMapper) turns the walks
-│   │                          into what PatternsScreen shows: component/ PatternsToolbar (period), StatTiles (compared with
-│   │                          the period before) and RatingChart (drawn on a Canvas, no chart library)
+│   │                          into what PatternsScreen shows: component/ PatternsToolbar (period and Filter), FilterSheet,
+│   │                          ActiveFilterRow, StatTiles (compared with the period before, or with the whole period when filtered) and RatingChart (drawn on a Canvas, no chart library)
 │   ├── settings/              SettingsViewModel + SettingsScreen, pushed from Log's header: LocationSetting is a card whose
 │   │                          StatusTag shows whether location is allowed, and lets the user allow it later (dialog or system settings, through
 │   │                          rememberAllowLocation), rereading the permission on resume; ThemeSetting picks Light, Dark
@@ -117,7 +117,8 @@ com.example.walklogger
 │   │                          walk's start day and time and groups walks by day; RoutePoint is a
 │   │                          position recorded during an active walk, `within` hides those outside the walk's times and
 │   │                          `distanceMeters` gives a route's length (haversine); WalkFilter picks the walks in a WalkPeriod
-│   │                          and in the one before, WalkStats sums them up and RatingTrend places their ratings over time
+│   │                          that match its WalkCriterion set (any within a type, all between types), WalkStats sums
+│   │                          them up and RatingTrend places their ratings over time
 │   ├── data/                  WalkRepository / DogRepository / HandlerRepository / BehaviourIssueRepository /
 │   │                          MedicalConcernRepository interfaces + Room-backed implementations, mappers;
 │   │                          WeatherRepository (Open-Meteo forecast, WMO codes mapped in WeatherMappers, and how far back
@@ -134,7 +135,7 @@ com.example.walklogger
 │   │                          concerns through walk_behaviour_issues / walk_medical_concerns; walk_route_points has
 │   │                          one row per recorded position and goes with its walk; the defaults are
 │   │                          seeded on create (SeedCallback) and on the migration that added each table;
-│   │                          seeded defaults carry a `key` that Labels.kt maps to a string resource (user-added
+│   │                          seeded defaults carry a `key` that WalkLabels.kt maps to a string resource (user-added
 │   │                          rows show their name), and `isHidden` soft-deletes without touching walk history
 │   ├── datastore/             Preferences DataStore (active dog id, the weather place, the active walk's start position,
 │   │                          whether location was asked for, the theme mode)
@@ -147,7 +148,8 @@ com.example.walklogger
 │                              + shared composables (WalkLoggerHeader, HeaderIconButton, DogBadge,
 │                              SectionLabel, SegmentedToggle, PillButton (Filled, Outlined, Inverse) / EditDonePillButton, StatusTag, RatingFace, AppSwitch, DashedButton,
 │                              AddWalkFab, DayHeading (and dayTitle; the day's count, total time, distance and average rating),
-│                              DayWalks, WalkTimeline, WalkCard and their TimelineWalk model, EquipmentChip,
+│                              DayWalks, WalkTimeline, WalkCard and their TimelineWalk model, EquipmentChip, SelectableChip, RatingCell,
+│                              WalkLabels (the names of equipment, behaviour issues and medical concerns),
 │                              AppButton, AppTextField, AppPickerField, AppDateField, EmptyTabContent, AppSnackbarHost,
 │                              WalkRouteMap (the route from routeStart to routeEnd with start and end markers),
 │                              AppConfirmDialog for discard and delete confirmations, AppInfoDialog for a message that

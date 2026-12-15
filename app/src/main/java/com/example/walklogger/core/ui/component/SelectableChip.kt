@@ -1,4 +1,4 @@
-package com.example.walklogger.feature.logwalk.component
+package com.example.walklogger.core.ui.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,15 +22,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.walklogger.core.ui.component.PillChip
+import com.example.walklogger.core.model.BehaviourIssue
 import com.example.walklogger.core.ui.theme.AppSize
 import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
-import com.example.walklogger.feature.logwalk.preview.LogWalkPreviewData
 
 /** Label size of a [SelectableChip]; the chips themselves keep the same height. */
-internal enum class SelectableChipSize {
+enum class SelectableChipSize {
     /** Bold title text for primary choices such as handlers. */
     Regular,
 
@@ -39,19 +38,19 @@ internal enum class SelectableChipSize {
 }
 
 /**
- * [items], any number of which can be selected, laid out as wrapping pills and ending with a dashed
- * [addLabel] pill. Selection is decided per item by [isSelected], so callers can key it on a name or an id.
+ * [items], any number of which can be selected, laid out as wrapping pills. With [addLabel] they end
+ * with a dashed pill for adding another item. Selection is decided per item by [isSelected], so callers can key it on a name or an id.
  * [showPlus] marks unselected pills with a "+", for lists where selecting means adding something to the walk.
  */
 @Composable
-internal fun <T> SelectableChip(
+fun <T> SelectableChip(
     items: List<T>,
     isSelected: (T) -> Boolean,
     label: @Composable (T) -> String,
     onToggle: (T) -> Unit,
-    addLabel: String,
-    onAdd: () -> Unit,
     modifier: Modifier = Modifier,
+    addLabel: String? = null,
+    onAdd: () -> Unit = {},
     size: SelectableChipSize = SelectableChipSize.Regular,
     showPlus: Boolean = false,
 ) {
@@ -74,7 +73,7 @@ internal fun <T> SelectableChip(
                 ),
             )
         }
-        AddChip(text = addLabel, onClick = onAdd, chipSize = size)
+        if (addLabel != null) AddChip(text = addLabel, onClick = onAdd, chipSize = size)
     }
 }
 
@@ -117,7 +116,7 @@ private fun SelectableChipPreview() {
     WalkLoggerTheme {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
             SelectableChip(
-                items = LogWalkPreviewData.handlers,
+                items = listOf("Anna", "Jonas", "Elin"),
                 isSelected = { it in setOf("Anna", "Jonas") },
                 label = { it },
                 onToggle = {},
@@ -125,8 +124,11 @@ private fun SelectableChipPreview() {
                 onAdd = {},
             )
             SelectableChip(
-                items = LogWalkPreviewData.behaviourIssues,
-                isSelected = { it.id in setOf(1L, 4L) },
+                items = listOf(
+                    BehaviourIssue(1, "Pulling", key = "pulling"),
+                    BehaviourIssue(2, "Digging"),
+                ),
+                isSelected = { it.id == 1L },
                 label = { it.label() },
                 onToggle = {},
                 addLabel = "Other…",

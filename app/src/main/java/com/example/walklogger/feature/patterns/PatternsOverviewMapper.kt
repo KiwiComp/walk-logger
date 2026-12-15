@@ -1,9 +1,11 @@
 package com.example.walklogger.feature.patterns
 
 import com.example.walklogger.core.model.Walk
+import com.example.walklogger.core.model.WalkFilter
 import com.example.walklogger.core.model.WalkPeriod
 import com.example.walklogger.core.model.inPeriod
 import com.example.walklogger.core.model.inPeriodBefore
+import com.example.walklogger.core.model.matching
 import com.example.walklogger.core.model.ratingTrend
 import com.example.walklogger.core.model.startDate
 import com.example.walklogger.core.model.stats
@@ -11,15 +13,30 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 internal fun List<Walk>.toOverview(
-    period: WalkPeriod,
+    filter: WalkFilter,
     today: LocalDate,
     zone: ZoneId,
 ): PatternsOverviewUiState {
-    val walks = inPeriod(period, today, zone)
-    val firstDay = period.firstDay(today) ?: walks.minOfOrNull { it.startDate(zone) } ?: today
+    val inPeriod = inPeriod(filter.period, today, zone)
+    val firstDay = filter.period.firstDay(today)
+        ?: inPeriod.minOfOrNull { it.startDate(zone) }
+        ?: today
+    val matching = inPeriod.matching(filter.criteria, zone)
     return PatternsOverviewUiState(
-        stats = walks.stats(),
-        previousStats = inPeriodBefore(period, today, zone)?.takeIf { it.isNotEmpty() }?.stats(),
-        ratingTrend = walks.ratingTrend(firstDay = firstDay, lastDay = today, zone = zone),
+        stats = matching.stats(),
+        comparison = if (filter.criteria.isEmpty()) {
+            previousPeriod(filter.period, today, zone)
+        } else {
+            StatsComparison.AllInPeriod(inPeriod.stats())
+        },
+        ratingTrend = matching.ratingTrend(firstDay = firstDay, lastDay = today, zone = zone),
+        otherRatings = (inPeriod - matching.toSet())
+            .ratingTrend(firstDay = firstDay, lastDay = today, zone = zone)
+            .walks,
     )
 }
+
+private fun List<Walk>.previousPeriod(period: WalkPeriod, today: LocalDate, zone: ZoneId) =
+    inPeriodBefore(period, today, zone)
+        ?.takeIf { it.isNotEmpty() }
+        ?.let { StatsComparison.PreviousPeriod(it.stats()) }

@@ -2,8 +2,12 @@ package com.example.walklogger.feature.patterns
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.walklogger.core.data.BehaviourIssueRepository
 import com.example.walklogger.core.data.DogRepository
+import com.example.walklogger.core.data.MedicalConcernRepository
+import com.example.walklogger.core.model.BehaviourIssue
 import com.example.walklogger.core.model.Dog
+import com.example.walklogger.core.model.MedicalConcern
 import com.example.walklogger.core.model.Walk
 import com.example.walklogger.core.model.WalkFilter
 import com.example.walklogger.domain.ObserveWalkHistoryUseCase
@@ -21,6 +25,8 @@ import kotlinx.coroutines.flow.stateIn
 class PatternsViewModel @Inject constructor(
     observeWalkHistory: ObserveWalkHistoryUseCase,
     dogRepository: DogRepository,
+    behaviourIssueRepository: BehaviourIssueRepository,
+    medicalConcernRepository: MedicalConcernRepository,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -31,6 +37,8 @@ class PatternsViewModel @Inject constructor(
             filter,
             observeWalkHistory(),
             dogRepository.observeActiveDog(),
+            behaviourIssueRepository.observeBehaviourIssues(),
+            medicalConcernRepository.observeMedicalConcerns(),
             ::buildState,
         )
             .stateIn(
@@ -43,9 +51,20 @@ class PatternsViewModel @Inject constructor(
         this.filter.value = filter
     }
 
-    private fun buildState(filter: WalkFilter, walks: List<Walk>, dog: Dog?) = PatternsUiState(
+    private fun buildState(
+        filter: WalkFilter,
+        walks: List<Walk>,
+        dog: Dog?,
+        behaviourIssues: List<BehaviourIssue>,
+        medicalConcerns: List<MedicalConcern>,
+    ) = PatternsUiState(
         filter = filter,
-        overview = walks.toOverview(filter.period, LocalDate.now(clock), clock.zone),
+        filterOptions = PatternsFilterOptions(
+            handlers = walks.flatMap { it.handlers }.distinct().sortedBy { it.lowercase() },
+            behaviourIssues = behaviourIssues,
+            medicalConcerns = medicalConcerns,
+        ),
+        overview = walks.toOverview(filter, LocalDate.now(clock), clock.zone),
         hasWalks = walks.isNotEmpty(),
         activeDogName = dog?.name,
         isActiveDogDeleted = dog?.isDeleted == true,

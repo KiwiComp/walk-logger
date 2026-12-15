@@ -9,6 +9,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -23,6 +26,8 @@ import com.example.walklogger.core.ui.component.WalkLoggerHeader
 import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
+import com.example.walklogger.feature.patterns.component.ActiveFilterRow
+import com.example.walklogger.feature.patterns.component.FilterSheet
 import com.example.walklogger.feature.patterns.component.PatternsToolbar
 import com.example.walklogger.feature.patterns.component.RatingChart
 import com.example.walklogger.feature.patterns.component.StatTiles
@@ -40,6 +45,7 @@ fun PatternsScreen(
     onFilterChange: (WalkFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var isFilterSheetOpen by rememberSaveable { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxSize()) {
         WalkLoggerHeader(
             title = stringResource(R.string.patterns_title),
@@ -57,13 +63,16 @@ fun PatternsScreen(
                 EmptyTabContent(message = stringResource(R.string.patterns_no_walks))
 
             uiState.overview.stats.walkCount == 0 -> {
-                PatternsToolbar(
-                    period = uiState.filter.period,
-                    onPeriodSelect = { onFilterChange(uiState.filter.copy(period = it)) },
-                    onOpenFilters = {},
+                FilterControls(
+                    filter = uiState.filter,
+                    onFilterChange = onFilterChange,
+                    onOpenFilters = { isFilterSheetOpen = true },
                     modifier = Modifier.padding(horizontal = AppSpacing.lg),
                 )
-                EmptyTabContent(message = stringResource(R.string.patterns_no_walks_in_period))
+                NoWalksFound(
+                    comparison = uiState.overview.comparison,
+                    onClearFilters = { onFilterChange(uiState.filter.withoutCriteria()) },
+                )
             }
 
             else -> Column(
@@ -74,18 +83,70 @@ fun PatternsScreen(
                     .padding(bottom = AppSpacing.xxl),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
             ) {
-                PatternsToolbar(
-                    period = uiState.filter.period,
-                    onPeriodSelect = { onFilterChange(uiState.filter.copy(period = it)) },
-                    onOpenFilters = {},
+                FilterControls(
+                    filter = uiState.filter,
+                    onFilterChange = onFilterChange,
+                    onOpenFilters = { isFilterSheetOpen = true },
                 )
                 StatTiles(
                     stats = uiState.overview.stats,
-                    previous = uiState.overview.previousStats,
+                    comparison = uiState.overview.comparison,
                 )
-                RatingChart(trend = uiState.overview.ratingTrend)
+                RatingChart(
+                    trend = uiState.overview.ratingTrend,
+                    otherRatings = uiState.overview.otherRatings,
+                    isFiltered = uiState.filter.criteria.isNotEmpty(),
+                )
             }
         }
+    }
+    if (isFilterSheetOpen && uiState.overview != null) {
+        FilterSheet(
+            criteria = uiState.filter.criteria,
+            options = uiState.filterOptions,
+            walkCount = uiState.overview.stats.walkCount,
+            onToggle = { onFilterChange(uiState.filter.toggle(it)) },
+            onClear = { onFilterChange(uiState.filter.withoutCriteria()) },
+            onDismiss = { isFilterSheetOpen = false },
+        )
+    }
+}
+
+@Composable
+private fun FilterControls(
+    filter: WalkFilter,
+    onFilterChange: (WalkFilter) -> Unit,
+    onOpenFilters: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
+        PatternsToolbar(
+            period = filter.period,
+            filterCount = filter.criteria.size,
+            onPeriodSelect = { onFilterChange(filter.copy(period = it)) },
+            onOpenFilters = onOpenFilters,
+        )
+        if (filter.criteria.isNotEmpty()) {
+            ActiveFilterRow(
+                criteria = filter.criteria,
+                onRemove = { onFilterChange(filter.toggle(it)) },
+                onClear = { onFilterChange(filter.withoutCriteria()) },
+            )
+        }
+    }
+}
+
+/** Offers to clear the filters only when that would bring walks back. */
+@Composable
+private fun NoWalksFound(comparison: StatsComparison?, onClearFilters: () -> Unit) {
+    if (comparison is StatsComparison.AllInPeriod && comparison.stats.walkCount > 0) {
+        EmptyTabContent(
+            message = stringResource(R.string.patterns_no_matches),
+            actionLabel = stringResource(R.string.patterns_filter_clear_all),
+            onAction = onClearFilters,
+        )
+    } else {
+        EmptyTabContent(message = stringResource(R.string.patterns_no_walks_in_period))
     }
 }
 
@@ -93,6 +154,18 @@ fun PatternsScreen(
 @Composable
 private fun PatternsScreenPreview() {
     PreviewScreen(PatternsPreviewData.uiState)
+}
+
+@PreviewLightDark
+@Composable
+private fun PatternsScreenFilteredPreview() {
+    PreviewScreen(PatternsPreviewData.filteredUiState)
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PatternsScreenNoMatchesPreview() {
+    PreviewScreen(PatternsPreviewData.noMatchesUiState)
 }
 
 @Preview(showBackground = true)

@@ -15,6 +15,7 @@ import com.example.walklogger.R
 import com.example.walklogger.core.model.Equipment
 import com.example.walklogger.core.ui.component.AppTextField
 import com.example.walklogger.core.ui.component.SegmentedToggle
+import com.example.walklogger.core.ui.component.labelRes
 import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
 import com.example.walklogger.feature.logwalk.WalkFormActions

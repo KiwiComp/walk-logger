@@ -29,11 +29,11 @@ import androidx.compose.ui.unit.dp
 import com.example.walklogger.R
 import com.example.walklogger.core.ui.component.RatingFace
 import com.example.walklogger.core.ui.component.durationWithDistance
+import com.example.walklogger.core.ui.component.labelRes
 import com.example.walklogger.core.ui.theme.AppRadius
 import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
-import com.example.walklogger.feature.logwalk.component.labelRes
 import com.example.walklogger.feature.walkdetail.WalkDetailUiState
 import com.example.walklogger.feature.walkdetail.preview.WalkDetailPreviewData
 import java.time.format.DateTimeFormatter

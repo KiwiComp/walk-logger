@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +22,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.example.walklogger.R
@@ -33,11 +38,14 @@ import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
 
 private val FilterIconSize = 18.dp
+private val BadgeSize = 20.dp
+private val BadgePadding = 2.dp
 
 /** The period to look at, beside the button for every other filter. */
 @Composable
 internal fun PatternsToolbar(
     period: WalkPeriod,
+    filterCount: Int,
     onPeriodSelect: (WalkPeriod) -> Unit,
     onOpenFilters: () -> Unit,
     modifier: Modifier = Modifier,
@@ -45,7 +53,7 @@ internal fun PatternsToolbar(
     if (isLargeText()) {
         Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
             PeriodToggle(period = period, onPeriodSelect = onPeriodSelect)
-            FilterButton(onClick = onOpenFilters)
+            FilterButton(count = filterCount, onClick = onOpenFilters)
         }
     } else {
         Row(
@@ -58,7 +66,7 @@ internal fun PatternsToolbar(
                 onPeriodSelect = onPeriodSelect,
                 modifier = Modifier.weight(1f),
             )
-            FilterButton(onClick = onOpenFilters)
+            FilterButton(count = filterCount, onClick = onOpenFilters)
         }
     }
 }
@@ -80,7 +88,7 @@ private fun PeriodToggle(
 }
 
 @Composable
-private fun FilterButton(onClick: () -> Unit) {
+private fun FilterButton(count: Int, onClick: () -> Unit) {
     val shape = RoundedCornerShape(AppRadius.md)
     Row(
         modifier = Modifier
@@ -104,7 +112,24 @@ private fun FilterButton(onClick: () -> Unit) {
             style = MaterialTheme.typography.titleSmall,
             color = AppTheme.colors.content,
         )
+        if (count > 0) CountBadge(count)
     }
+}
+
+@Composable
+private fun CountBadge(count: Int) {
+    val description = stringResource(R.string.patterns_filter_count, count)
+    Text(
+        text = count.toString(),
+        style = MaterialTheme.typography.bodySmall,
+        color = AppTheme.colors.onAction,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .background(AppTheme.colors.action, CircleShape)
+            .widthIn(min = BadgeSize)
+            .padding(horizontal = AppSpacing.xs, vertical = BadgePadding)
+            .semantics { contentDescription = description },
+    )
 }
 
 @Composable
@@ -123,6 +148,7 @@ private fun PatternsToolbarPreview() {
     WalkLoggerTheme {
         PatternsToolbar(
             period = WalkPeriod.LAST_30_DAYS,
+            filterCount = 2,
             onPeriodSelect = {},
             onOpenFilters = {},
             modifier = Modifier

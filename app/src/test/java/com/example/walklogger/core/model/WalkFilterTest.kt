@@ -54,4 +54,13 @@ class WalkFilterTest {
         assertEquals(walks, walks.inPeriod(WalkPeriod.ALL, today, zone))
         assertNull(walks.inPeriodBefore(WalkPeriod.ALL, today, zone))
     }
+
+    @Test
+    fun `clearing the criteria keeps the period`() {
+        val harness = WalkCriterion.WithEquipment(Equipment.HARNESS)
+        val filter = WalkFilter(WalkPeriod.LAST_90_DAYS).toggle(harness)
+            .toggle(WalkCriterion.Rated(1))
+        assertEquals(setOf(WalkCriterion.Rated(1)), filter.toggle(harness).criteria)
+        assertEquals(WalkFilter(WalkPeriod.LAST_90_DAYS), filter.withoutCriteria())
+    }
 }

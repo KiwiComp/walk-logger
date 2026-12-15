@@ -3,10 +3,13 @@ package com.example.walklogger.feature.patterns
 import app.cash.turbine.test
 import com.example.walklogger.core.model.Dog
 import com.example.walklogger.core.model.Walk
+import com.example.walklogger.core.model.WalkCriterion
 import com.example.walklogger.core.model.WalkFilter
 import com.example.walklogger.core.model.WalkPeriod
 import com.example.walklogger.domain.ObserveWalkHistoryUseCase
+import com.example.walklogger.testing.FakeBehaviourIssueRepository
 import com.example.walklogger.testing.FakeDogRepository
+import com.example.walklogger.testing.FakeMedicalConcernRepository
 import com.example.walklogger.testing.FakeWalkRepository
 import com.example.walklogger.testing.MainDispatcherRule
 import java.time.Clock
@@ -34,19 +37,27 @@ class PatternsViewModelTest {
         PatternsViewModel(
             ObserveWalkHistoryUseCase(walkRepository, dogRepository),
             dogRepository,
+            FakeBehaviourIssueRepository(),
+            FakeMedicalConcernRepository(),
             clock,
         )
     }
 
-    private fun walk(id: Long, daysAgo: Long, dogId: Long = 1): Walk {
+    private fun walk(
+        id: Long,
+        daysAgo: Long,
+        dogId: Long = 1,
+        handlers: List<String> = listOf("Kim"),
+        rating: Int = 5,
+    ): Walk {
         val start = today.minusDays(daysAgo).atTime(9, 0)
         return Walk(
             id = id,
             dogId = dogId,
-            handlers = listOf("Kim"),
+            handlers = handlers,
             startTime = start.toInstant(ZoneOffset.UTC).toEpochMilli(),
             endTime = start.plusMinutes(30).toInstant(ZoneOffset.UTC).toEpochMilli(),
-            rating = 5,
+            rating = rating,
         )
     }
 
@@ -82,7 +93,8 @@ class PatternsViewModelTest {
         viewModel.uiState.test {
             val overview = checkNotNull(expectMostRecentItem().overview)
             assertEquals(2, overview.stats.walkCount)
-            assertEquals(1, overview.previousStats?.walkCount)
+            val comparison = overview.comparison as StatsComparison.PreviousPeriod
+            assertEquals(1, comparison.stats.walkCount)
         }
     }
 
@@ -103,7 +115,7 @@ class PatternsViewModelTest {
         dogRepository.addDogs(Dog(id = 1, name = "Mira"))
         walkRepository.addWalks(walk(id = 1, daysAgo = 0))
         viewModel.uiState.test {
-            assertNull(expectMostRecentItem().overview?.previousStats)
+            assertNull(expectMostRecentItem().overview?.comparison)
         }
     }
 
@@ -118,4 +130,40 @@ class PatternsViewModelTest {
             assertEquals(today, trend.lastDay)
         }
     }
+
+    @Test
+    fun `filtered walks are compared with every walk in the period`() = runTest {
+        dogRepository.addDogs(Dog(id = 1, name = "Mira"))
+        walkRepository.addWalks(
+            walk(id = 1, daysAgo = 0, rating = 7),
+            walk(id = 2, daysAgo = 1, rating = 2),
+            walk(id = 3, daysAgo = 40, rating = 7),
+        )
+        viewModel.uiState.test {
+            viewModel.setFilter(WalkFilter(criteria = setOf(WalkCriterion.Rated(7))))
+            val overview = checkNotNull(expectMostRecentItem().overview)
+            assertEquals(1, overview.stats.walkCount)
+            val comparison = overview.comparison as StatsComparison.AllInPeriod
+            assertEquals(2, comparison.stats.walkCount)
+            assertEquals(listOf(7), overview.ratingTrend.walks.map { it.rating.toInt() })
+            assertEquals(listOf(2), overview.otherRatings.map { it.rating.toInt() })
+        }
+    }
+
+    @Test
+    fun `the handlers to choose from are those who walked the active dog in any period`() =
+        runTest {
+            dogRepository.addDogs(Dog(id = 1, name = "Mira"))
+            walkRepository.addWalks(
+                walk(id = 1, daysAgo = 0, handlers = listOf("Kim", "anna")),
+                walk(id = 2, daysAgo = 200, handlers = listOf("Elin", "Kim")),
+                walk(id = 3, daysAgo = 0, dogId = 2, handlers = listOf("Jonas")),
+            )
+            viewModel.uiState.test {
+                assertEquals(
+                    listOf("anna", "Elin", "Kim"),
+                    expectMostRecentItem().filterOptions.handlers,
+                )
+            }
+        }
 }

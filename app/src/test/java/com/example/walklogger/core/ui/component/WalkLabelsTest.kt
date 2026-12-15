@@ -1,4 +1,4 @@
-package com.example.walklogger.feature.logwalk.component
+package com.example.walklogger.core.ui.component
 
 import com.example.walklogger.core.database.DefaultBehaviourIssues
 import com.example.walklogger.core.database.DefaultMedicalConcerns
@@ -6,7 +6,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class LabelsTest {
+class WalkLabelsTest {
 
     @Test
     fun `every seeded behaviour issue has a localised label`() {
