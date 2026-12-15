@@ -76,7 +76,10 @@ com.example.walklogger
 │   │                          and health concerns; notes, dashed when empty), opened from a walk row on Log or Calendar;
 │   │                          Edit pushes LogPastWalkScreen, Delete walk deletes it (AppConfirmDialog confirms first) and back returns to
 │   │                          the tab; component/ holds WalkHeroCard and DetailPlaceholder
-│   ├── patterns/              placeholder tab: PatternsViewModel + PatternsUiState, PatternsScreen and navigation/ only
+│   ├── patterns/              PatternsViewModel (holds the WalkFilter) + PatternsUiState;
+│   │                          List<Walk>.toOverview (PatternsOverviewMapper) turns the walks
+│   │                          into what PatternsScreen shows: component/ PatternsToolbar (period), StatTiles (compared with
+│   │                          the period before) and RatingChart (drawn on a Canvas, no chart library)
 │   ├── settings/              SettingsViewModel + SettingsScreen, pushed from Log's header: LocationSetting is a card whose
 │   │                          StatusTag shows whether location is allowed, and lets the user allow it later (dialog or system settings, through
 │   │                          rememberAllowLocation), rereading the permission on resume; ThemeSetting picks Light, Dark
@@ -88,8 +91,8 @@ com.example.walklogger
 │                              registerdog/ RegisterDogViewModel + RegisterDogScreen (name, breed, birth date, weight in a card;
 │                              Add dog / Save changes in a bottom bar, Delete dog under the card when editing)
 │
-├── domain/                    optional use cases (pure Kotlin, injectable); ObserveWalkHistoryUseCase gives Log and
-│                              Calendar the active dog's completed walks and ObserveWalkDistancesUseCase their distances
+├── domain/                    optional use cases (pure Kotlin, injectable); ObserveWalkHistoryUseCase gives Log,
+│                              Calendar and Patterns the active dog's completed walks and ObserveWalkDistancesUseCase their distances
 │                              (routes within each walk's times; walks without a route are left out); FetchWalkWeatherUseCase fetches the weather for
 │                              the hour containing a walk's middle, from the active walk's start position, the device location
 │                              or else the saved place (also when the device lookup throws), and only for times
@@ -111,9 +114,10 @@ com.example.walklogger
 │   ├── model/                 domain models (Walk, Dog, BehaviourIssue, MedicalConcern, WalkWeather with its
 │   │                          WeatherCondition and the TemperatureBand derived from °C, ThemeMode) – no Android deps;
 │   │                          StoolEdits holds the stool answer rules the forms and the timer share; WalkDays gives a
-│   │                          walk's start day and time and groups walks by day, for Log and Calendar; RoutePoint is a
+│   │                          walk's start day and time and groups walks by day; RoutePoint is a
 │   │                          position recorded during an active walk, `within` hides those outside the walk's times and
-│   │                          `distanceMeters` gives a route's length (haversine)
+│   │                          `distanceMeters` gives a route's length (haversine); WalkFilter picks the walks in a WalkPeriod
+│   │                          and in the one before, WalkStats sums them up and RatingTrend places their ratings over time
 │   ├── data/                  WalkRepository / DogRepository / HandlerRepository / BehaviourIssueRepository /
 │   │                          MedicalConcernRepository interfaces + Room-backed implementations, mappers;
 │   │                          WeatherRepository (Open-Meteo forecast, WMO codes mapped in WeatherMappers, and how far back

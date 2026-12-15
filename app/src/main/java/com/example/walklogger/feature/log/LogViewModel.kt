@@ -7,19 +7,16 @@ import com.example.walklogger.core.model.Dog
 import com.example.walklogger.core.model.Walk
 import com.example.walklogger.core.model.groupByStartDate
 import com.example.walklogger.core.model.startDate
-import com.example.walklogger.core.model.startLocalTime
-import com.example.walklogger.core.ui.component.TimelineWalk
+import com.example.walklogger.core.ui.component.toTimelineWalk
 import com.example.walklogger.domain.ObserveWalkDistancesUseCase
 import com.example.walklogger.domain.ObserveWalkHistoryUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -96,21 +93,12 @@ class LogViewModel @Inject constructor(
                     isEnabled = !day.isAfter(today),
                 )
             },
-            walks = walksByDate[date].orEmpty().map { it.toUiState(clock.zone, distances[it.id]) },
+            walks = walksByDate[date].orEmpty().map {
+                it.toTimelineWalk(clock.zone, distances[it.id])
+            },
             canStartLiveWalk = date == today,
             activeDogName = activeDog?.name,
             isActiveDogDeleted = activeDog?.isDeleted == true,
         )
     }
 }
-
-private fun Walk.toUiState(zone: ZoneId, distanceMeters: Double?) = TimelineWalk(
-    id = id,
-    startTime = startLocalTime(zone),
-    duration = (checkNotNull(endTime) { "walk $id has not finished" } - startTime).milliseconds,
-    equipment = equipment,
-    rating = rating,
-    note = notes,
-    distanceMeters = distanceMeters,
-    hasPassedStool = stool?.passed,
-)

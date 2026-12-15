@@ -19,6 +19,8 @@ weather at the time. Walks can be timed live or logged afterwards, and are brows
 - **Weather**: fetched automatically from [Open-Meteo](https://open-meteo.com/) for the walk's time and
   place (the device's precise location, or else a chosen place), and editable by hand.
 - **Calendar**: month grid with a rating face per day, with the walks of the selected day.
+- **Patterns**: the active dog's walks over 7, 30 or 90 days or all time: walk count, time and average
+  rating compared with the period before, and a chart of the ratings with their weekly average.
 - **Walk detail**: read-only view of a logged walk with its route map, with edit and delete.
 - **Dogs**: register several dogs, pick the active one; deleted dogs keep their history.
 - Light and dark theme, following the system or chosen in Settings.

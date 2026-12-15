@@ -24,7 +24,29 @@
     <string name="calendar_next_month">Next month</string>
     <string name="calendar_today">Today</string>
     <string name="calendar_no_description">(No description)</string>
-    <string name="patterns_coming_soon">Patterns coming soon</string>
+    <string name="patterns_filter">Filter</string>
+    <string name="patterns_period_7_days">7 d</string>
+    <string name="patterns_period_30_days">30 d</string>
+    <string name="patterns_period_90_days">90 d</string>
+    <string name="patterns_period_all">All</string>
+    <string name="patterns_stat_walks">Walks</string>
+    <string name="patterns_stat_time">Time</string>
+    <string name="patterns_stat_rating">Avg rating</string>
+    <string name="patterns_stat_no_rating" translatable="false">–</string>
+    <string name="patterns_stat_up">↑ %1$s vs previous</string>
+    <string name="patterns_stat_down">↓ %1$s vs previous</string>
+    <string name="patterns_stat_unchanged">Same as previous</string>
+    <string name="patterns_stat_hours">%1$,d h</string>
+    <string name="patterns_stat_average_duration">avg %1$s</string>
+    <string name="patterns_rating_value" translatable="false">%1$.1f</string>
+    <string name="patterns_rating_chart">Rating over time</string>
+    <string name="patterns_rating_chart_description">Each dot is a walk. Line: weekly average.</string>
+    <string name="patterns_rating_chart_description_no_line">Each dot is a walk.</string>
+    <string name="patterns_rating_chart_empty">No rated walks in this period.</string>
+    <string name="patterns_rating_chart_summary">Rated walks: %1$d. Average rating: %2$.1f of 7.</string>
+    <string name="patterns_no_walks_in_period">No walks in this period</string>
+    <string name="patterns_no_walks">No walks logged yet</string>
+    <string name="patterns_no_dog">Register a dog on the Dogs tab to see its patterns.</string>
     <string name="dog_title">Dogs</string>
     <string name="dog_none_registered">No dog registered yet. Add one to start logging walks.</string>
     <string name="dog_section_dogs">Your dogs</string>
