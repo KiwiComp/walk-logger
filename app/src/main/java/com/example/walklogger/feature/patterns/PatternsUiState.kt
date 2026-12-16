@@ -1,5 +1,6 @@
 package com.example.walklogger.feature.patterns
 
+import com.example.walklogger.core.model.RatingGroups
 import com.example.walklogger.core.model.RatingPoint
 import com.example.walklogger.core.model.RatingTrend
 import com.example.walklogger.core.model.WalkFilter
@@ -23,6 +24,8 @@ data class PatternsOverviewUiState(
     val ratingTrend: RatingTrend,
     /** The rated walks in the period that the filter leaves out. */
     val otherRatings: List<RatingPoint> = emptyList(),
+    /** Null while a filter is in use, since it has already singled out some of the groups. */
+    val ratingGroups: RatingGroups? = null,
 )
 
 /** What the walks' numbers are held against. */

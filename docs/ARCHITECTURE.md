@@ -79,7 +79,8 @@ com.example.walklogger
 │   ├── patterns/              PatternsViewModel (holds the WalkFilter, offers PatternsFilterOptions) + PatternsUiState;
 │   │                          List<Walk>.toOverview (PatternsOverviewMapper) turns the walks
 │   │                          into what PatternsScreen shows: component/ PatternsToolbar (period and Filter), FilterSheet,
-│   │                          ActiveFilterRow, StatTiles (compared with the period before, or with the whole period when filtered) and RatingChart (drawn on a Canvas, no chart library)
+│   │                          ActiveFilterRow, StatTiles (compared with the period before, or with the whole period when filtered),
+│   │                          RatingChart (drawn on a Canvas, no chart library) and BetterWalksCard (average rating per group, hidden while filtered)
 │   ├── settings/              SettingsViewModel + SettingsScreen, pushed from Log's header: LocationSetting is a card whose
 │   │                          StatusTag shows whether location is allowed, and lets the user allow it later (dialog or system settings, through
 │   │                          rememberAllowLocation), rereading the permission on resume; ThemeSetting picks Light, Dark
@@ -118,7 +119,9 @@ com.example.walklogger
 │   │                          position recorded during an active walk, `within` hides those outside the walk's times and
 │   │                          `distanceMeters` gives a route's length (haversine); WalkFilter picks the walks in a WalkPeriod
 │   │                          that match its WalkCriterion set (any within a type, all between types), WalkStats sums
-│   │                          them up and RatingTrend places their ratings over time
+│   │                          them up and RatingTrend places their ratings over time;
+│   │                          RatingGroups averages the ratings per equipment, time of day, precipitation and WalkLength, leaving out groups
+│   │                          with too few rated walks to compare
 │   ├── data/                  WalkRepository / DogRepository / HandlerRepository / BehaviourIssueRepository /
 │   │                          MedicalConcernRepository interfaces + Room-backed implementations, mappers;
 │   │                          WeatherRepository (Open-Meteo forecast, WMO codes mapped in WeatherMappers, and how far back
@@ -148,7 +151,7 @@ com.example.walklogger
 │                              + shared composables (WalkLoggerHeader, HeaderIconButton, DogBadge,
 │                              SectionLabel, SegmentedToggle, PillButton (Filled, Outlined, Inverse) / EditDonePillButton, StatusTag, RatingFace, AppSwitch, DashedButton,
 │                              AddWalkFab, DayHeading (and dayTitle; the day's count, total time, distance and average rating),
-│                              DayWalks, WalkTimeline, WalkCard and their TimelineWalk model, EquipmentChip, SelectableChip, RatingCell,
+│                              DayWalks, WalkTimeline, WalkCard and their TimelineWalk model, EquipmentChip, SelectableChip, RatingCell, ShareBar,
 │                              WalkLabels (the names of equipment, behaviour issues and medical concerns),
 │                              AppButton, AppTextField, AppPickerField, AppDateField, EmptyTabContent, AppSnackbarHost,
 │                              WalkRouteMap (the route from routeStart to routeEnd with start and end markers),

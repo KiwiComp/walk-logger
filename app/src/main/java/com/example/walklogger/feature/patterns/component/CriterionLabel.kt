@@ -24,7 +24,7 @@ internal fun WalkCriterion.label(): String = when (this) {
     WalkCriterion.UnusualStoolColour -> stringResource(R.string.patterns_filter_unusual_stool)
 }
 
-private val TimeOfDay.labelRes: Int
+internal val TimeOfDay.labelRes: Int
     @StringRes get() = when (this) {
         TimeOfDay.MORNING -> R.string.time_of_day_morning
         TimeOfDay.DAY -> R.string.time_of_day_day
@@ -32,7 +32,7 @@ private val TimeOfDay.labelRes: Int
         TimeOfDay.NIGHT -> R.string.time_of_day_night
     }
 
-private val Precipitation.labelRes: Int
+internal val Precipitation.labelRes: Int
     @StringRes get() = when (this) {
         Precipitation.DRY -> R.string.precipitation_dry
         Precipitation.RAIN -> R.string.precipitation_rain

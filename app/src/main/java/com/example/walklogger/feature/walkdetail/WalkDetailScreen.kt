@@ -1,6 +1,5 @@
 package com.example.walklogger.feature.walkdetail
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -41,9 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
@@ -62,6 +58,7 @@ import com.example.walklogger.core.ui.component.AppConfirmDialog
 import com.example.walklogger.core.ui.component.HeaderIconButton
 import com.example.walklogger.core.ui.component.PillButton
 import com.example.walklogger.core.ui.component.PillButtonStyle
+import com.example.walklogger.core.ui.component.ShareBar
 import com.example.walklogger.core.ui.component.WalkLoggerHeader
 import com.example.walklogger.core.ui.component.WalkRouteMap
 import com.example.walklogger.core.ui.component.label
@@ -379,24 +376,10 @@ private fun RatingBar(label: String, value: Int) {
                 color = AppTheme.colors.contentMuted,
             )
         }
-        val railColor = AppTheme.colors.rail
-        val fillColor = AppTheme.colors.action
-        val fraction = (value - range.first).toFloat() / (range.last - range.first)
-        Canvas(Modifier.fillMaxWidth().height(BarHeight)) {
-            val y = size.height / 2
-            val stroke = BarHeight.toPx()
-            // Round caps reach half a stroke past each end, so the line is inset to stay inside the text edge.
-            val start = stroke / 2
-            val end = size.width - stroke / 2
-            drawLine(railColor, Offset(start, y), Offset(end, y), stroke, StrokeCap.Round)
-            drawLine(
-                fillColor,
-                Offset(start, y),
-                Offset(start + (end - start) * fraction, y),
-                stroke,
-                StrokeCap.Round,
-            )
-        }
+        ShareBar(
+            share = (value - range.first).toFloat() / (range.last - range.first),
+            height = BarHeight,
+        )
     }
 }
 

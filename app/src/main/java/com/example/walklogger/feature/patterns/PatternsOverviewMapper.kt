@@ -6,6 +6,7 @@ import com.example.walklogger.core.model.WalkPeriod
 import com.example.walklogger.core.model.inPeriod
 import com.example.walklogger.core.model.inPeriodBefore
 import com.example.walklogger.core.model.matching
+import com.example.walklogger.core.model.ratingGroups
 import com.example.walklogger.core.model.ratingTrend
 import com.example.walklogger.core.model.startDate
 import com.example.walklogger.core.model.stats
@@ -33,6 +34,7 @@ internal fun List<Walk>.toOverview(
         otherRatings = (inPeriod - matching.toSet())
             .ratingTrend(firstDay = firstDay, lastDay = today, zone = zone)
             .walks,
+        ratingGroups = if (filter.criteria.isEmpty()) inPeriod.ratingGroups(zone) else null,
     )
 }
 

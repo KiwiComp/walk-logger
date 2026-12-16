@@ -22,7 +22,8 @@ weather at the time. Walks can be timed live or logged afterwards, and are brows
 - **Patterns**: the active dog's walks over 7, 30 or 90 days or all time: walk count, time and average
   rating compared with the period before, and a chart of the ratings with their weekly average. Filter on
   rating, equipment, time of day, handler, weather, behaviour, health and unusual stool colour to hold the
-  matching walks against all walks in the period.
+  matching walks against all walks in the period. Without a filter, the average rating per equipment, time of
+  day, weather and walk length shows what tends to go with better walks.
 - **Walk detail**: read-only view of a logged walk with its route map, with edit and delete.
 - **Dogs**: register several dogs, pick the active one; deleted dogs keep their history.
 - Light and dark theme, following the system or chosen in Settings.

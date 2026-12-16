@@ -27,6 +27,7 @@ import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
 import com.example.walklogger.feature.patterns.component.ActiveFilterRow
+import com.example.walklogger.feature.patterns.component.BetterWalksCard
 import com.example.walklogger.feature.patterns.component.FilterSheet
 import com.example.walklogger.feature.patterns.component.PatternsToolbar
 import com.example.walklogger.feature.patterns.component.RatingChart
@@ -97,6 +98,7 @@ fun PatternsScreen(
                     otherRatings = uiState.overview.otherRatings,
                     isFiltered = uiState.filter.criteria.isNotEmpty(),
                 )
+                uiState.overview.ratingGroups?.let { BetterWalksCard(groups = it) }
             }
         }
     }

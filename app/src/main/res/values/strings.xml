@@ -73,6 +73,13 @@
     <string name="patterns_rating_chart_description_no_line">Each dot is a walk.</string>
     <string name="patterns_rating_chart_empty">No rated walks in this period.</string>
     <string name="patterns_rating_chart_summary">Rated walks: %1$d. Average rating: %2$.1f of 7.</string>
+    <string name="patterns_better_walks">What goes with better walks</string>
+    <string name="patterns_better_walks_description">Average rating by group. Shows what tends to go together, not what causes it.</string>
+    <string name="patterns_better_walks_empty">There are not enough rated walks to compare yet.</string>
+    <string name="patterns_walk_length">Length</string>
+    <string name="walk_length_under_30_minutes">Under 30 min</string>
+    <string name="walk_length_up_to_an_hour">30–60 min</string>
+    <string name="walk_length_over_an_hour">Over 1 h</string>
     <string name="patterns_no_walks_in_period">No walks in this period</string>
     <string name="patterns_no_walks">No walks logged yet</string>
     <string name="patterns_no_dog">Register a dog on the Dogs tab to see its patterns.</string>

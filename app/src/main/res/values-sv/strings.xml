@@ -69,6 +69,13 @@
     <string name="patterns_rating_chart_description_no_line">Varje prick är en promenad.</string>
     <string name="patterns_rating_chart_empty">Inga betygsatta promenader under perioden.</string>
     <string name="patterns_rating_chart_summary">Betygsatta promenader: %1$d. Snittbetyg: %2$.1f av 7.</string>
+    <string name="patterns_better_walks">Vad som hänger ihop med bättre promenader</string>
+    <string name="patterns_better_walks_description">Snittbetyg per grupp. Visar vad som brukar höra ihop, inte vad som är orsaken.</string>
+    <string name="patterns_better_walks_empty">Det finns för få betygsatta promenader att jämföra än.</string>
+    <string name="patterns_walk_length">Längd</string>
+    <string name="walk_length_under_30_minutes">Under 30 min</string>
+    <string name="walk_length_up_to_an_hour">30–60 min</string>
+    <string name="walk_length_over_an_hour">Över 1 h</string>
     <string name="patterns_no_walks_in_period">Inga promenader under perioden</string>
     <string name="patterns_no_walks">Inga promenader loggade än</string>
     <string name="patterns_no_dog">Registrera en hund under fliken Hundar för att se dess mönster.</string>
