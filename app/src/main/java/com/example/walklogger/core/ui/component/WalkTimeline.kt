@@ -118,7 +118,7 @@ private fun TimelineConnector(isLast: Boolean) {
     }
 }
 
-/** The day's [title] with its [summary], then its walks; shared by the Log and Calendar sheets. */
+/** The day's [title] with its [summary], then its walks; shared by Log, Calendar and Patterns. */
 @Composable
 fun DayWalks(
     title: String,
