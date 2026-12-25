@@ -3,22 +3,11 @@ package com.example.walklogger.feature.logwalk.component
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.example.walklogger.R
-import com.example.walklogger.core.model.OptionalRating
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
-import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.model.TemperatureBand
 import com.example.walklogger.core.model.WeatherCondition
 import com.example.walklogger.feature.logwalk.SaveBlocker
-
-internal val OptionalRating.labelRes: Int
-    @StringRes get() = when (this) {
-        OptionalRating.REACTIVITY -> R.string.optional_rating_reactivity
-        OptionalRating.ENERGY_LEVEL -> R.string.optional_rating_energy_level
-        OptionalRating.RESPONSIVENESS -> R.string.optional_rating_responsiveness
-        OptionalRating.ENGAGEMENT -> R.string.optional_rating_engagement
-        OptionalRating.DISTRACTION -> R.string.optional_rating_distraction
-    }
 
 internal val WeatherCondition.labelRes: Int
     @StringRes get() = when (this) {
@@ -86,15 +75,6 @@ internal val StoolQuantity.labelRes: Int
         StoolQuantity.SMALL -> R.string.stool_quantity_small
         StoolQuantity.NORMAL -> R.string.stool_quantity_normal
         StoolQuantity.LARGE -> R.string.stool_quantity_large
-    }
-
-internal val StoolTexture.labelRes: Int
-    @StringRes get() = when (this) {
-        StoolTexture.HARD -> R.string.stool_texture_hard
-        StoolTexture.FIRM -> R.string.stool_texture_firm
-        StoolTexture.SOFT -> R.string.stool_texture_soft
-        StoolTexture.MUSHY -> R.string.stool_texture_mushy
-        StoolTexture.LIQUID -> R.string.stool_texture_liquid
     }
 
 internal val StoolColour.labelRes: Int

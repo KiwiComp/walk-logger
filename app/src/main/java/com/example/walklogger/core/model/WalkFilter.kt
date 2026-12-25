@@ -2,8 +2,10 @@ package com.example.walklogger.core.model
 
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.serialization.Serializable
 
 /** Which walks Patterns looks at: those in [period] that fit the [criteria]. */
+@Serializable
 data class WalkFilter(
     val period: WalkPeriod = WalkPeriod.LAST_30_DAYS,
     /** In the order they were chosen. */

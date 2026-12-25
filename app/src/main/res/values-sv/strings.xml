@@ -76,6 +76,31 @@
     <string name="walk_length_under_30_minutes">Under 30 min</string>
     <string name="walk_length_up_to_an_hour">30–60 min</string>
     <string name="walk_length_over_an_hour">Över 1 h</string>
+    <string name="patterns_behaviour">Beteende</string>
+    <string name="patterns_behaviour_description">Andel promenader där det noterades. Tryck för att se dem.</string>
+    <string name="patterns_behaviour_empty">Det finns inget beteende att visa för de här promenaderna.</string>
+    <plurals name="patterns_behaviour_filtered">
+        <item quantity="one">Andel av den %1$d promenad som matchar filtren. Strecket visar andelen av alla promenader i perioden.</item>
+        <item quantity="other">Andel av de %1$d promenader som matchar filtren. Strecket visar andelen av alla promenader i perioden.</item>
+    </plurals>
+    <string name="patterns_count_of">%1$d av %2$d</string>
+    <string name="patterns_percent">%1$d %%</string>
+    <string name="patterns_mood_description">Snitt för betygsatta promenader.</string>
+    <plurals name="patterns_mood_vs_previous">
+        <item quantity="one">Snitt för betygsatta promenader, förändring mot föregående %1$d dag.</item>
+        <item quantity="other">Snitt för betygsatta promenader, förändring mot föregående %1$d dagar.</item>
+    </plurals>
+    <string name="patterns_mood_filtered">Snitt för de här promenaderna, skillnad mot alla promenader under perioden.</string>
+    <string name="patterns_mood_empty">Inga betyg för humör eller fokus på de här promenaderna.</string>
+    <string name="patterns_change_up_description">upp %1$s</string>
+    <string name="patterns_change_down_description">ner %1$s</string>
+    <string name="patterns_change_none_description">oförändrat</string>
+    <string name="patterns_health">Hälsa &amp; avföring</string>
+    <string name="patterns_health_empty">Inga hälsobesvär noterade på de här promenaderna.</string>
+    <string name="patterns_health_last">senast %1$s</string>
+    <string name="patterns_health_stool">Avföring i snitt %1$.1f gånger per dag</string>
+    <string name="patterns_health_stool_empty">Ingen avföring noterad på de här promenaderna.</string>
+    <string name="patterns_walks_empty">Inga promenader att visa</string>
     <string name="patterns_no_walks_in_period">Inga promenader under perioden</string>
     <string name="patterns_no_walks">Inga promenader loggade än</string>
     <string name="patterns_no_dog">Registrera en hund under fliken Hundar för att se dess mönster.</string>

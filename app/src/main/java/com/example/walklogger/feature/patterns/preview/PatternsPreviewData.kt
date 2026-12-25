@@ -4,6 +4,7 @@ import com.example.walklogger.core.common.toEpochMilli
 import com.example.walklogger.core.model.BehaviourIssue
 import com.example.walklogger.core.model.Equipment
 import com.example.walklogger.core.model.MedicalConcern
+import com.example.walklogger.core.model.OptionalRating
 import com.example.walklogger.core.model.Precipitation
 import com.example.walklogger.core.model.Stool
 import com.example.walklogger.core.model.StoolColour
@@ -15,10 +16,14 @@ import com.example.walklogger.core.model.WalkFilter
 import com.example.walklogger.core.model.WalkPeriod
 import com.example.walklogger.core.model.WalkWeather
 import com.example.walklogger.core.model.WeatherCondition
+import com.example.walklogger.core.model.groupByStartDate
 import com.example.walklogger.core.model.precipitation
+import com.example.walklogger.core.ui.component.toTimelineWalk
 import com.example.walklogger.feature.patterns.PatternsFilterOptions
 import com.example.walklogger.feature.patterns.PatternsUiState
 import com.example.walklogger.feature.patterns.toOverview
+import com.example.walklogger.feature.patterns.walks.PatternWalksDayUiState
+import com.example.walklogger.feature.patterns.walks.PatternWalksUiState
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -124,6 +129,21 @@ internal object PatternsPreviewData {
         ),
     )
 
+    val patternWalksUiState = PatternWalksUiState(
+        filter = filter,
+        criterion = WalkCriterion.WithBehaviour(pulling),
+        days = walks(today, ZoneOffset.UTC).take(5).groupByStartDate(ZoneOffset.UTC)
+            .map { (date, walks) ->
+                PatternWalksDayUiState(
+                    date = date,
+                    isToday = date == today,
+                    showsYear = false,
+                    walks = walks.map { it.toTimelineWalk(ZoneOffset.UTC) },
+                )
+            }
+            .sortedByDescending { it.date },
+    )
+
     val noWalksUiState = emptyPeriodUiState.copy(hasWalks = false)
 
     val noDogUiState = noWalksUiState.copy(activeDogName = null)
@@ -169,6 +189,13 @@ internal object PatternsPreviewData {
                 diarrhoea.takeIf { index % 20 == 11 },
                 limping.takeIf { index % 30 == 17 },
             ),
+            optionalRatings = mapOf(
+                OptionalRating.REACTIVITY to if (isEvening) 5 else 2,
+                OptionalRating.ENERGY_LEVEL to 4 + index % 3,
+                OptionalRating.RESPONSIVENESS to if (isEvening) 3 else 5,
+                OptionalRating.ENGAGEMENT to 3 + index % 4,
+                OptionalRating.DISTRACTION to if (isEvening) 5 else 3,
+            ).takeIf { index % 4 != 1 }.orEmpty(),
             weather = WalkWeather(
                 condition = condition,
                 temperatureCelsius = if (condition == WeatherCondition.LIGHT_SNOW) {
@@ -179,7 +206,12 @@ internal object PatternsPreviewData {
             ).takeIf { index % 12 != 5 },
             stool = Stool(
                 passed = true,
-                texture = if (index % 20 == 11) StoolTexture.LIQUID else StoolTexture.FIRM,
+                texture = when {
+                    index % 20 == 11 -> StoolTexture.LIQUID
+                    index % 6 == 0 -> StoolTexture.SOFT
+                    index % 13 == 7 -> StoolTexture.MUSHY
+                    else -> StoolTexture.FIRM
+                },
                 colour = if (index % 20 == 11) StoolColour.GREEN else StoolColour.MEDIUM_BROWN,
             ).takeIf { index % 5 != 4 },
         )

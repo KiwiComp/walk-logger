@@ -32,6 +32,7 @@ import com.example.walklogger.feature.patterns.StatsComparison
 import com.example.walklogger.feature.patterns.preview.PatternsPreviewData
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sign
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.DurationUnit
@@ -40,8 +41,6 @@ private val FaceSize = 20.dp
 
 /** Just wide enough for the longest time, "99 h 59 min", on one line on a 360dp screen. */
 private const val TIME_WEIGHT = 1.25f
-
-private const val TENTHS = 10
 
 private val WholeHoursFrom = 100.hours
 
@@ -197,12 +196,11 @@ private fun totalDurationLabel(duration: Duration): String = if (duration >= Who
     formatDuration(duration)
 }
 
-/** Compares the values as they are shown, so the change never disagrees with the two numbers. */
 @Composable
 private fun ratingChangeLabel(rating: Double?, previous: Double?): String? {
     if (rating == null || previous == null) return null
-    val change = (rating * TENTHS).roundToInt() - (previous * TENTHS).roundToInt()
-    return changeLabel(direction = change, amount = ratingLabel(abs(change).toDouble() / TENTHS))
+    val change = shownRatingChange(rating, previous)
+    return changeLabel(direction = change.sign.toInt(), amount = ratingLabel(abs(change)))
 }
 
 @Composable
@@ -211,10 +209,6 @@ private fun changeLabel(direction: Int, amount: String): String = when {
     direction < 0 -> stringResource(R.string.patterns_stat_down, amount)
     else -> stringResource(R.string.patterns_stat_unchanged)
 }
-
-@Composable
-private fun ratingLabel(rating: Double): String =
-    stringResource(R.string.patterns_rating_value, rating)
 
 @PreviewLightDark
 @Composable

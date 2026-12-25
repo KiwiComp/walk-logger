@@ -1,5 +1,7 @@
 package com.example.walklogger.feature.patterns
 
+import com.example.walklogger.core.model.BehaviourShare
+import com.example.walklogger.core.model.HealthSummary
 import com.example.walklogger.core.model.RatingGroups
 import com.example.walklogger.core.model.RatingPoint
 import com.example.walklogger.core.model.RatingTrend
@@ -26,6 +28,8 @@ data class PatternsOverviewUiState(
     val otherRatings: List<RatingPoint> = emptyList(),
     /** Null while a filter is in use, since it has already singled out some of the groups. */
     val ratingGroups: RatingGroups? = null,
+    val behaviours: List<BehaviourShare> = emptyList(),
+    val health: HealthSummary,
 )
 
 /** What the walks' numbers are held against. */

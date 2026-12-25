@@ -21,11 +21,11 @@ import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
 
-/** One finding on Patterns: a [title], a muted [description] of how to read it, and the numbers below. */
+/** One finding on Patterns: a [title], a muted [description] of how to read it if it needs one, and the numbers below. */
 @Composable
 internal fun PatternsCard(
     title: String,
-    description: String,
+    description: String?,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -44,11 +44,13 @@ internal fun PatternsCard(
                 color = AppTheme.colors.content,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = AppTheme.colors.contentMuted,
-            )
+            if (description != null) {
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppTheme.colors.contentMuted,
+                )
+            }
         }
         content()
     }

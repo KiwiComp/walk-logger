@@ -1,49 +1,60 @@
 package com.example.walklogger.core.model
 
 import java.time.ZoneId
+import kotlinx.serialization.Serializable
 
 /** One thing a walk can be filtered on. Criteria of the same type are alternatives to each other. */
+@Serializable
 sealed interface WalkCriterion {
 
     fun matches(walk: Walk, zone: ZoneId): Boolean
 
+    @Serializable
     data class Rated(val rating: Int) : WalkCriterion {
         override fun matches(walk: Walk, zone: ZoneId) = walk.rating == rating
     }
 
+    @Serializable
     data class WithEquipment(val equipment: Equipment) : WalkCriterion {
         override fun matches(walk: Walk, zone: ZoneId) = walk.equipment == equipment
     }
 
+    @Serializable
     data class StartedIn(val timeOfDay: TimeOfDay) : WalkCriterion {
         override fun matches(walk: Walk, zone: ZoneId) =
             TimeOfDay.of(walk.startLocalTime(zone)) == timeOfDay
     }
 
+    @Serializable
     data class WalkedBy(val handler: String) : WalkCriterion {
         override fun matches(walk: Walk, zone: ZoneId) = handler in walk.handlers
     }
 
+    @Serializable
     data class WithPrecipitation(val precipitation: Precipitation) : WalkCriterion {
         override fun matches(walk: Walk, zone: ZoneId) =
             walk.weather?.condition?.precipitation == precipitation
     }
 
+    @Serializable
     data class WithTemperature(val range: TemperatureRange) : WalkCriterion {
         override fun matches(walk: Walk, zone: ZoneId) =
             walk.weather?.temperatureCelsius?.let(TemperatureRange::of) == range
     }
 
+    @Serializable
     data class WithBehaviour(val issue: BehaviourIssue) : WalkCriterion {
         override fun matches(walk: Walk, zone: ZoneId) =
             walk.behaviourIssues.any { it.id == issue.id }
     }
 
+    @Serializable
     data class WithConcern(val concern: MedicalConcern) : WalkCriterion {
         override fun matches(walk: Walk, zone: ZoneId) =
             walk.medicalConcerns.any { it.id == concern.id }
     }
 
+    @Serializable
     data object UnusualStoolColour : WalkCriterion {
         override fun matches(walk: Walk, zone: ZoneId) = walk.stool?.colour?.isTypical == false
     }

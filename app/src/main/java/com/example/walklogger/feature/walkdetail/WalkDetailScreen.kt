@@ -62,6 +62,7 @@ import com.example.walklogger.core.ui.component.ShareBar
 import com.example.walklogger.core.ui.component.WalkLoggerHeader
 import com.example.walklogger.core.ui.component.WalkRouteMap
 import com.example.walklogger.core.ui.component.label
+import com.example.walklogger.core.ui.component.labelRes
 import com.example.walklogger.core.ui.message.UserMessageEffect
 import com.example.walklogger.core.ui.theme.AppRadius
 import com.example.walklogger.core.ui.theme.AppSpacing

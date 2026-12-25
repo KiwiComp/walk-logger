@@ -37,4 +37,10 @@ class WalkDaysTest {
             listOf(evening, yesterday, morning).groupByStartDate(zone),
         )
     }
+
+    @Test
+    fun `a date needs its year from the day it is a year old`() {
+        assertEquals(false, LocalDate.of(2025, 9, 13).needsYear(today = day))
+        assertEquals(true, LocalDate.of(2025, 9, 12).needsYear(today = day))
+    }
 }

@@ -133,7 +133,7 @@ private fun CountBadge(count: Int) {
 }
 
 @Composable
-private fun WalkPeriod.label(): String = stringResource(
+internal fun WalkPeriod.label(): String = stringResource(
     when (this) {
         WalkPeriod.LAST_7_DAYS -> R.string.patterns_period_7_days
         WalkPeriod.LAST_30_DAYS -> R.string.patterns_period_30_days

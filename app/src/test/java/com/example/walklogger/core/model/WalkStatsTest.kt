@@ -8,13 +8,18 @@ import org.junit.Test
 
 class WalkStatsTest {
 
-    private fun walk(minutes: Int, rating: Int?) = Walk(
+    private fun walk(
+        minutes: Int = 30,
+        rating: Int? = null,
+        optionalRatings: Map<OptionalRating, Int> = emptyMap(),
+    ) = Walk(
         id = 1,
         dogId = 1,
         handlers = listOf("Anna"),
         startTime = 0,
         endTime = minutes.minutes.inWholeMilliseconds,
         rating = rating,
+        optionalRatings = optionalRatings,
     )
 
     @Test
@@ -35,5 +40,26 @@ class WalkStatsTest {
         val stats = emptyList<Walk>().stats()
         assertEquals(Duration.ZERO, stats.averageDuration)
         assertNull(stats.averageRating)
+    }
+
+    @Test
+    fun `an aspect is averaged over the walks it was rated on, and the lowest rating counts`() {
+        val stats = listOf(
+            walk(optionalRatings = mapOf(OptionalRating.REACTIVITY to 1)),
+            walk(
+                optionalRatings = mapOf(
+                    OptionalRating.REACTIVITY to 4,
+                    OptionalRating.ENGAGEMENT to 6,
+                ),
+            ),
+            walk(),
+        ).stats()
+        assertEquals(
+            mapOf(
+                OptionalRating.REACTIVITY to AspectRating(average = 2.5, walkCount = 2),
+                OptionalRating.ENGAGEMENT to AspectRating(average = 6.0, walkCount = 1),
+            ),
+            stats.optionalRatings,
+        )
     }
 }

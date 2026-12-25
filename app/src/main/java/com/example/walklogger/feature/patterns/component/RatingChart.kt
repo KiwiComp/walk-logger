@@ -31,6 +31,8 @@ import com.example.walklogger.R
 import com.example.walklogger.core.model.RatingPoint
 import com.example.walklogger.core.model.RatingTrend
 import com.example.walklogger.core.model.Walk
+import com.example.walklogger.core.model.needsYear
+import com.example.walklogger.core.ui.component.dayMonthPattern
 import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
@@ -181,7 +183,8 @@ private fun Plot(
 @Composable
 private fun DateAxis(firstDay: LocalDate, lastDay: LocalDate, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
-    val formatter = remember(locale) { DateTimeFormatter.ofPattern("d MMM", locale) }
+    val pattern = dayMonthPattern(showsYear = firstDay.needsYear(lastDay))
+    val formatter = remember(locale, pattern) { DateTimeFormatter.ofPattern(pattern, locale) }
     val middleDay = firstDay.plusDays(ChronoUnit.DAYS.between(firstDay, lastDay) / 2)
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         listOf(firstDay, middleDay, lastDay).distinct().forEach { day ->

@@ -16,6 +16,7 @@ import com.example.walklogger.core.model.Dog
 import com.example.walklogger.core.model.RoutePoint
 import com.example.walklogger.core.model.Walk
 import com.example.walklogger.core.model.distanceMeters
+import com.example.walklogger.core.model.needsYear
 import com.example.walklogger.core.model.within
 import com.example.walklogger.core.ui.message.UserMessageState
 import com.example.walklogger.domain.DiscardWalkUseCase
@@ -24,6 +25,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -114,6 +116,7 @@ class WalkDetailViewModel @AssistedInject constructor(
         return copy(
             isLoading = false,
             date = start.toLocalDate(),
+            showsYear = start.toLocalDate().needsYear(LocalDate.now(clock)),
             startTime = start.toLocalTime(),
             endTime = walk.endTime?.toLocalDateTime(clock.zone)?.toLocalTime(),
             dogName = dog?.name,

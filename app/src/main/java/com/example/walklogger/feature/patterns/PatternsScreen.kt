@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.walklogger.R
+import com.example.walklogger.core.model.WalkCriterion
 import com.example.walklogger.core.model.WalkFilter
 import com.example.walklogger.core.ui.component.DogBadge
 import com.example.walklogger.core.ui.component.EmptyTabContent
@@ -27,23 +28,36 @@ import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
 import com.example.walklogger.feature.patterns.component.ActiveFilterRow
+import com.example.walklogger.feature.patterns.component.BehaviourCard
 import com.example.walklogger.feature.patterns.component.BetterWalksCard
 import com.example.walklogger.feature.patterns.component.FilterSheet
+import com.example.walklogger.feature.patterns.component.HealthCard
+import com.example.walklogger.feature.patterns.component.MoodCard
 import com.example.walklogger.feature.patterns.component.PatternsToolbar
 import com.example.walklogger.feature.patterns.component.RatingChart
 import com.example.walklogger.feature.patterns.component.StatTiles
 import com.example.walklogger.feature.patterns.preview.PatternsPreviewData
 
 @Composable
-fun PatternsRoute(modifier: Modifier = Modifier, viewModel: PatternsViewModel = hiltViewModel()) {
+fun PatternsRoute(
+    onOpenWalks: (WalkFilter, WalkCriterion) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: PatternsViewModel = hiltViewModel(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    PatternsScreen(uiState = uiState, onFilterChange = viewModel::setFilter, modifier = modifier)
+    PatternsScreen(
+        uiState = uiState,
+        onFilterChange = viewModel::setFilter,
+        onOpenWalks = { onOpenWalks(uiState.filter, it) },
+        modifier = modifier,
+    )
 }
 
 @Composable
 fun PatternsScreen(
     uiState: PatternsUiState,
     onFilterChange: (WalkFilter) -> Unit,
+    onOpenWalks: (WalkCriterion) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var isFilterSheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -99,6 +113,23 @@ fun PatternsScreen(
                     isFiltered = uiState.filter.criteria.isNotEmpty(),
                 )
                 uiState.overview.ratingGroups?.let { BetterWalksCard(groups = it) }
+                BehaviourCard(
+                    behaviours = uiState.overview.behaviours,
+                    walkCount = uiState.overview.stats.walkCount,
+                    isFiltered = uiState.filter.criteria.isNotEmpty(),
+                    onBehaviourClick = { onOpenWalks(WalkCriterion.WithBehaviour(it)) },
+                )
+                MoodCard(
+                    stats = uiState.overview.stats,
+                    comparison = uiState.overview.comparison,
+                    period = uiState.filter.period,
+                )
+                HealthCard(
+                    health = uiState.overview.health,
+                    isFiltered = uiState.filter.criteria.isNotEmpty(),
+                    today = uiState.overview.ratingTrend.lastDay,
+                    onConcernClick = { onOpenWalks(WalkCriterion.WithConcern(it)) },
+                )
             }
         }
     }
@@ -194,6 +225,7 @@ private fun PreviewScreen(uiState: PatternsUiState) {
         PatternsScreen(
             uiState = uiState,
             onFilterChange = {},
+            onOpenWalks = {},
             modifier = Modifier.background(AppTheme.colors.background),
         )
     }

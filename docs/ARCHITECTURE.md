@@ -73,14 +73,17 @@ com.example.walklogger
 │   ├── walkdetail/            WalkDetailViewModel + WalkDetailScreen: the read-only view of a logged walk as cards (WalkHeroCard
 │   │                          with date, times, dog, handlers, equipment and the rating face; WalkRouteMap with the route
 │   │                          within the stored times and its distance; weather; stool; mood & focus bars; behaviour
-│   │                          and health concerns; notes, dashed when empty), opened from a walk row on Log or Calendar;
+│   │                          and health concerns; notes, dashed when empty), opened from a walk row on Log, Calendar or PatternWalksScreen;
 │   │                          Edit pushes LogPastWalkScreen, Delete walk deletes it (AppConfirmDialog confirms first) and back returns to
-│   │                          the tab; component/ holds WalkHeroCard and DetailPlaceholder
+│   │                          the screen it was opened from; component/ holds WalkHeroCard and DetailPlaceholder
 │   ├── patterns/              PatternsViewModel (holds the WalkFilter, offers PatternsFilterOptions) + PatternsUiState;
 │   │                          List<Walk>.toOverview (PatternsOverviewMapper) turns the walks
 │   │                          into what PatternsScreen shows: component/ PatternsToolbar (period and Filter), FilterSheet,
 │   │                          ActiveFilterRow, StatTiles (compared with the period before, or with the whole period when filtered),
-│   │                          RatingChart (drawn on a Canvas, no chart library) and BetterWalksCard (average rating per group, hidden while filtered)
+│   │                          RatingChart (drawn on a Canvas, no chart library), BetterWalksCard (average rating per group, hidden while filtered),
+│   │                          BehaviourCard (how often each behaviour was noted), MoodCard (average per mood and focus aspect) and
+│   │                          HealthCard (concerns noted, stools per day and their texture); a behaviour or concern opens
+│   │                          walks/ PatternWalksViewModel + PatternWalksScreen, its walks within the filter day by day
 │   ├── settings/              SettingsViewModel + SettingsScreen, pushed from Log's header: LocationSetting is a card whose
 │   │                          StatusTag shows whether location is allowed, and lets the user allow it later (dialog or system settings, through
 │   │                          rememberAllowLocation), rereading the permission on resume; ThemeSetting picks Light, Dark
@@ -93,7 +96,7 @@ com.example.walklogger
 │                              Add dog / Save changes in a bottom bar, Delete dog under the card when editing)
 │
 ├── domain/                    optional use cases (pure Kotlin, injectable); ObserveWalkHistoryUseCase gives Log,
-│                              Calendar and Patterns the active dog's completed walks and ObserveWalkDistancesUseCase their distances
+│                              Calendar and Patterns the active dog's completed walks and ObserveWalkDistancesUseCase gives Log and Calendar the distances of the day shown
 │                              (routes within each walk's times; walks without a route are left out); FetchWalkWeatherUseCase fetches the weather for
 │                              the hour containing a walk's middle, from the active walk's start position, the device location
 │                              or else the saved place (also when the device lookup throws), and only for times
@@ -121,7 +124,8 @@ com.example.walklogger
 │   │                          that match its WalkCriterion set (any within a type, all between types), WalkStats sums
 │   │                          them up and RatingTrend places their ratings over time;
 │   │                          RatingGroups averages the ratings per equipment, time of day, precipitation and WalkLength, leaving out groups
-│   │                          with too few rated walks to compare
+│   │                          with too few rated walks to compare, BehaviourShare is how many of the walks an issue was noted on
+│   │                          and HealthSummary counts the medical concerns and stools
 │   ├── data/                  WalkRepository / DogRepository / HandlerRepository / BehaviourIssueRepository /
 │   │                          MedicalConcernRepository interfaces + Room-backed implementations, mappers;
 │   │                          WeatherRepository (Open-Meteo forecast, WMO codes mapped in WeatherMappers, and how far back
@@ -151,8 +155,8 @@ com.example.walklogger
 │                              + shared composables (WalkLoggerHeader, HeaderIconButton, DogBadge,
 │                              SectionLabel, SegmentedToggle, PillButton (Filled, Outlined, Inverse) / EditDonePillButton, StatusTag, RatingFace, AppSwitch, DashedButton,
 │                              AddWalkFab, DayHeading (and dayTitle; the day's count, total time, distance and average rating),
-│                              DayWalks, WalkTimeline, WalkCard and their TimelineWalk model, EquipmentChip, SelectableChip, RatingCell, ShareBar,
-│                              WalkLabels (the names of equipment, behaviour issues and medical concerns),
+│                              DayWalks, WalkTimeline, WalkCard and their TimelineWalk model, EquipmentChip, SelectableChip, PillChip, RatingCell, ShareBar,
+│                              WalkLabels (the names of equipment, behaviour issues, medical concerns, mood and focus aspects and stool textures),
 │                              AppButton, AppTextField, AppPickerField, AppDateField, EmptyTabContent, AppSnackbarHost,
 │                              WalkRouteMap (the route from routeStart to routeEnd with start and end markers),
 │                              AppConfirmDialog for discard and delete confirmations, AppInfoDialog for a message that
@@ -173,10 +177,10 @@ com.example.walklogger
 - **Depend on interfaces.** Every repository has a fake in `src/test` so ViewModels are
   unit-testable on the JVM.
 - **Route arguments reach the ViewModel by assisted injection.** `NewWalkViewModel` and
-  `LogPastWalkViewModel` take their `date` (and the walk screens their `walkId`) through an `@AssistedFactory` rather than `SavedStateHandle`, because
+  `LogPastWalkViewModel` take their `date` (and the walk screens their `walkId`, `PatternWalksViewModel` its filter) through an `@AssistedFactory` rather than `SavedStateHandle`, because
   `SavedStateHandle` needs Android's `Bundle` and would push ViewModel tests off the JVM.
 - **Pushed screens hide the bottom bar.** Anything that is not a `TopLevelDestination`
-  (new walk, log past walk, walk detail, register dog, settings) is a full-screen task with a leading back chevron
+  (new walk, log past walk, walk detail, the walks behind a pattern, register dog, settings) is a full-screen task with a leading back chevron
   (or close cross for forms) in the header. The timer has neither: a timed walk is stored the moment
   it starts and ended by "End walk". The after-walk form opens on that already stored walk, so its
   close cross discards the walk after a confirmation instead of just leaving. When a flow finishes, `popToTopLevel()` returns to

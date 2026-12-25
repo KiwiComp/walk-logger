@@ -1,6 +1,7 @@
 package com.example.walklogger.feature.patterns
 
 import app.cash.turbine.test
+import com.example.walklogger.core.model.BehaviourIssue
 import com.example.walklogger.core.model.Dog
 import com.example.walklogger.core.model.Walk
 import com.example.walklogger.core.model.WalkCriterion
@@ -49,6 +50,7 @@ class PatternsViewModelTest {
         dogId: Long = 1,
         handlers: List<String> = listOf("Kim"),
         rating: Int = 5,
+        behaviourIssues: List<BehaviourIssue> = emptyList(),
     ): Walk {
         val start = today.minusDays(daysAgo).atTime(9, 0)
         return Walk(
@@ -58,6 +60,7 @@ class PatternsViewModelTest {
             startTime = start.toInstant(ZoneOffset.UTC).toEpochMilli(),
             endTime = start.plusMinutes(30).toInstant(ZoneOffset.UTC).toEpochMilli(),
             rating = rating,
+            behaviourIssues = behaviourIssues,
         )
     }
 
@@ -166,4 +169,28 @@ class PatternsViewModelTest {
                 )
             }
         }
+
+    @Test
+    fun `a filtered behaviour is left out of the shares only when it is the only one`() = runTest {
+        val pulling = BehaviourIssue(id = 1, name = "Pulling")
+        val barking = BehaviourIssue(id = 2, name = "Barking")
+        dogRepository.addDogs(Dog(id = 1, name = "Mira"))
+        walkRepository.addWalks(
+            walk(id = 1, daysAgo = 0, behaviourIssues = listOf(pulling, barking)),
+            walk(id = 2, daysAgo = 0, behaviourIssues = listOf(pulling)),
+        )
+        viewModel.uiState.test {
+            val onlyPulling = WalkFilter().toggle(WalkCriterion.WithBehaviour(pulling))
+            viewModel.setFilter(onlyPulling)
+            assertEquals(
+                listOf(barking),
+                expectMostRecentItem().overview?.behaviours?.map { it.issue },
+            )
+            viewModel.setFilter(onlyPulling.toggle(WalkCriterion.WithBehaviour(barking)))
+            assertEquals(
+                listOf(pulling, barking),
+                expectMostRecentItem().overview?.behaviours?.map { it.issue },
+            )
+        }
+    }
 }

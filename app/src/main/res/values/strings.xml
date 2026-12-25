@@ -80,6 +80,35 @@
     <string name="walk_length_under_30_minutes">Under 30 min</string>
     <string name="walk_length_up_to_an_hour">30–60 min</string>
     <string name="walk_length_over_an_hour">Over 1 h</string>
+    <string name="patterns_behaviour">Behaviour</string>
+    <string name="patterns_behaviour_description">Share of walks where it was noted. Tap to see those walks.</string>
+    <string name="patterns_behaviour_empty">No behaviour to show for these walks.</string>
+    <plurals name="patterns_behaviour_filtered">
+        <item quantity="one">Share of the %1$d walk that matches the filters. The line marks the share of all walks in the period.</item>
+        <item quantity="other">Share of the %1$d walks that match the filters. The line marks the share of all walks in the period.</item>
+    </plurals>
+    <string name="patterns_count_of">%1$d of %2$d</string>
+    <string name="patterns_percent">%1$d%%</string>
+    <string name="patterns_mood_description">Average of the walks rated.</string>
+    <plurals name="patterns_mood_vs_previous">
+        <item quantity="one">Average of the walks rated, change vs previous %1$d day.</item>
+        <item quantity="other">Average of the walks rated, change vs previous %1$d days.</item>
+    </plurals>
+    <string name="patterns_mood_filtered">Average for these walks, change vs all walks in the period.</string>
+    <string name="patterns_mood_empty">No mood or focus ratings on these walks.</string>
+    <string name="patterns_change_up" translatable="false">↑ %1$s</string>
+    <string name="patterns_change_down" translatable="false">↓ %1$s</string>
+    <string name="patterns_change_none" translatable="false">± %1$s</string>
+    <string name="patterns_change_up_description">up %1$s</string>
+    <string name="patterns_change_down_description">down %1$s</string>
+    <string name="patterns_change_none_description">unchanged</string>
+    <string name="patterns_health">Health &amp; stool</string>
+    <string name="patterns_health_empty">No health concerns noted on these walks.</string>
+    <string name="patterns_health_last">last %1$s</string>
+    <string name="patterns_health_stool">Stool %1$.1f times a day on average</string>
+    <string name="patterns_health_stool_empty">No stool noted on these walks.</string>
+    <string name="patterns_health_texture" translatable="false">%1$s %2$d</string>
+    <string name="patterns_walks_empty">No walks to show</string>
     <string name="patterns_no_walks_in_period">No walks in this period</string>
     <string name="patterns_no_walks">No walks logged yet</string>
     <string name="patterns_no_dog">Register a dog on the Dogs tab to see its patterns.</string>
