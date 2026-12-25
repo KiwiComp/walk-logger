@@ -1,22 +1,14 @@
-package com.example.walklogger.feature.logwalk.component
+package com.example.walklogger.core.ui.component
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,17 +22,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import com.example.walklogger.core.model.BehaviourIssue
 import com.example.walklogger.core.ui.theme.AppSize
 import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
-import com.example.walklogger.feature.logwalk.preview.LogWalkPreviewData
-
-private val IconSize = 16.dp
 
 /** Label size of a [SelectableChip]; the chips themselves keep the same height. */
-internal enum class SelectableChipSize {
+enum class SelectableChipSize {
     /** Bold title text for primary choices such as handlers. */
     Regular,
 
@@ -49,19 +38,19 @@ internal enum class SelectableChipSize {
 }
 
 /**
- * [items], any number of which can be selected, laid out as wrapping pills and ending with a dashed
- * [addLabel] pill. Selection is decided per item by [isSelected], so callers can key it on a name or an id.
+ * [items], any number of which can be selected, laid out as wrapping pills. With [addLabel] they end
+ * with a dashed pill for adding another item. Selection is decided per item by [isSelected], so callers can key it on a name or an id.
  * [showPlus] marks unselected pills with a "+", for lists where selecting means adding something to the walk.
  */
 @Composable
-internal fun <T> SelectableChip(
+fun <T> SelectableChip(
     items: List<T>,
     isSelected: (T) -> Boolean,
     label: @Composable (T) -> String,
     onToggle: (T) -> Unit,
-    addLabel: String,
-    onAdd: () -> Unit,
     modifier: Modifier = Modifier,
+    addLabel: String? = null,
+    onAdd: () -> Unit = {},
     size: SelectableChipSize = SelectableChipSize.Regular,
     showPlus: Boolean = false,
 ) {
@@ -84,46 +73,7 @@ internal fun <T> SelectableChip(
                 ),
             )
         }
-        AddChip(text = addLabel, onClick = onAdd, chipSize = size)
-    }
-}
-
-/** Rounded pill, ticked while selected; the caller supplies the selection behaviour through [modifier]. */
-@Composable
-private fun PillChip(
-    text: String,
-    isSelected: Boolean,
-    textStyle: TextStyle,
-    modifier: Modifier = Modifier,
-    showPlus: Boolean = false,
-) {
-    val colors = AppTheme.colors
-    Row(
-        modifier = Modifier
-            .height(AppSize.chipHeight)
-            .clip(CircleShape)
-            .background(if (isSelected) colors.action else colors.card)
-            .border(1.dp, if (isSelected) colors.action else colors.outlineStrong, CircleShape)
-            .then(modifier)
-            .padding(horizontal = AppSpacing.lg),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs),
-    ) {
-        val content = if (isSelected) colors.onAction else colors.content
-        val icon = when {
-            isSelected -> Icons.Filled.Check
-            showPlus -> Icons.Filled.Add
-            else -> null
-        }
-        icon?.let {
-            Icon(
-                imageVector = it,
-                contentDescription = null,
-                tint = content,
-                modifier = Modifier.size(IconSize),
-            )
-        }
-        Text(text = text, style = textStyle, color = content)
+        if (addLabel != null) AddChip(text = addLabel, onClick = onAdd, chipSize = size)
     }
 }
 
@@ -166,7 +116,7 @@ private fun SelectableChipPreview() {
     WalkLoggerTheme {
         Column(modifier = Modifier.padding(AppSpacing.lg)) {
             SelectableChip(
-                items = LogWalkPreviewData.handlers,
+                items = listOf("Anna", "Jonas", "Elin"),
                 isSelected = { it in setOf("Anna", "Jonas") },
                 label = { it },
                 onToggle = {},
@@ -174,8 +124,11 @@ private fun SelectableChipPreview() {
                 onAdd = {},
             )
             SelectableChip(
-                items = LogWalkPreviewData.behaviourIssues,
-                isSelected = { it.id in setOf(1L, 4L) },
+                items = listOf(
+                    BehaviourIssue(1, "Pulling", key = "pulling"),
+                    BehaviourIssue(2, "Digging"),
+                ),
+                isSelected = { it.id == 1L },
                 label = { it.label() },
                 onToggle = {},
                 addLabel = "Other…",

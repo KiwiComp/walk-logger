@@ -41,17 +41,19 @@ fun DayHeading(title: String, summary: String?, modifier: Modifier = Modifier) {
     }
 }
 
-/** "Today, 17 Nov" for today, otherwise "Tuesday 3 Nov". */
+internal fun dayMonthPattern(showsYear: Boolean) = if (showsYear) "d MMM yyyy" else "d MMM"
+
+/** "Today, 17 Nov" for today, otherwise "Tuesday 3 Nov", or "Tuesday 3 Nov 2025" when it [showsYear]. */
 @Composable
-fun dayTitle(date: LocalDate, isToday: Boolean): String {
+fun dayTitle(date: LocalDate, isToday: Boolean, showsYear: Boolean = false): String {
     val locale = LocalConfiguration.current.locales[0]
     return if (isToday) {
         stringResource(
             R.string.day_today_description,
-            date.format(DateTimeFormatter.ofPattern("d MMM", locale)),
+            date.format(DateTimeFormatter.ofPattern(dayMonthPattern(showsYear), locale)),
         )
     } else {
-        date.format(DateTimeFormatter.ofPattern("EEEE d MMM", locale))
+        date.format(DateTimeFormatter.ofPattern("EEEE ${dayMonthPattern(showsYear)}", locale))
             .replaceFirstChar { it.titlecase(locale) }
     }
 }

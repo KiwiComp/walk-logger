@@ -26,9 +26,13 @@ import com.example.walklogger.feature.logwalk.navigation.navigateToFinishWalk
 import com.example.walklogger.feature.logwalk.navigation.navigateToLogPastWalk
 import com.example.walklogger.feature.logwalk.navigation.navigateToNewWalk
 import com.example.walklogger.feature.logwalk.navigation.newWalkScreen
+import com.example.walklogger.feature.patterns.navigation.closePatternWalks
+import com.example.walklogger.feature.patterns.navigation.navigateToPatternWalks
+import com.example.walklogger.feature.patterns.navigation.patternWalksScreen
 import com.example.walklogger.feature.patterns.navigation.patternsScreen
 import com.example.walklogger.feature.settings.navigation.navigateToSettings
 import com.example.walklogger.feature.settings.navigation.settingsScreen
+import com.example.walklogger.feature.walkdetail.navigation.closeWalkDetail
 import com.example.walklogger.feature.walkdetail.navigation.navigateToWalkDetail
 import com.example.walklogger.feature.walkdetail.navigation.walkDetailScreen
 
@@ -67,7 +71,15 @@ fun WalkLoggerNavHost(
             snackbarHostState = snackbarHostState,
             snackbarHeight = snackbarHeight,
         )
-        patternsScreen()
+        patternsScreen(
+            onOpenWalks = { filter, criterion ->
+                navigationState.currentStack.navigateToPatternWalks(filter, criterion)
+            },
+        )
+        patternWalksScreen(
+            onBack = { navigationState.currentStack.closePatternWalks() },
+            onOpenWalk = { navigationState.currentStack.navigateToWalkDetail(it) },
+        )
         dogScreen(
             onAddDog = { navigationState.currentStack.navigateToRegisterDog() },
             onEditDog = { navigationState.currentStack.navigateToEditDog(it) },
@@ -117,12 +129,13 @@ fun WalkLoggerNavHost(
             },
             snackbarHostState = snackbarHostState,
         )
+        // Opened from a tab or from the walks behind a pattern, and leaving it returns to whichever it was.
         walkDetailScreen(
-            onBack = navigationState::popToTopLevel,
+            onBack = { navigationState.currentStack.closeWalkDetail() },
             onEdit = { date, walkId ->
                 navigationState.currentStack.navigateToEditWalk(date, walkId)
             },
-            onDiscarded = navigationState::popToTopLevel,
+            onDiscarded = { navigationState.currentStack.closeWalkDetail() },
             onNotFound = {
                 navigationState.popToTopLevel()
                 onShowMessage(R.string.error_walk_not_found)

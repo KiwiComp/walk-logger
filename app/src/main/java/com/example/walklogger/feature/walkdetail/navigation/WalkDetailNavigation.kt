@@ -15,6 +15,11 @@ fun MutableList<NavKey>.navigateToWalkDetail(walkId: Long) {
     add(WalkDetailDestination(walkId))
 }
 
+/** Never closes the screen underneath, however many times back is tapped while this one fades out. */
+fun MutableList<NavKey>.closeWalkDetail() {
+    while (lastOrNull() is WalkDetailDestination) removeAt(lastIndex)
+}
+
 fun EntryProviderScope<NavKey>.walkDetailScreen(
     onBack: () -> Unit,
     onEdit: (LocalDate, Long) -> Unit,

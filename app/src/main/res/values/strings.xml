@@ -24,7 +24,94 @@
     <string name="calendar_next_month">Next month</string>
     <string name="calendar_today">Today</string>
     <string name="calendar_no_description">(No description)</string>
-    <string name="patterns_coming_soon">Patterns coming soon</string>
+    <string name="patterns_filter">Filter</string>
+    <string name="patterns_filter_title">Filter walks</string>
+    <string name="patterns_filter_clear_all">Clear all</string>
+    <string name="patterns_filter_remove">Remove filter</string>
+    <string name="patterns_filter_count">Filters in use: %1$d</string>
+    <string name="patterns_filter_rating">Rating</string>
+    <string name="patterns_filter_time_of_day">Time of day</string>
+    <string name="patterns_filter_behaviour">Behaviour noted</string>
+    <string name="patterns_filter_health">Health noted</string>
+    <string name="patterns_filter_unusual_stool">Unusual stool colour</string>
+    <plurals name="patterns_show_walks">
+        <item quantity="one">Show %1$d walk</item>
+        <item quantity="other">Show %1$d walks</item>
+    </plurals>
+    <string name="time_of_day_morning">Morning</string>
+    <string name="time_of_day_day">Day</string>
+    <string name="time_of_day_evening">Evening</string>
+    <string name="time_of_day_night">Night</string>
+    <string name="precipitation_dry">Dry</string>
+    <string name="precipitation_rain">Rain</string>
+    <string name="precipitation_snow">Snow</string>
+    <string name="temperature_range_below_zero">Below 0 °C</string>
+    <string name="temperature_range_zero_to_ten">0–10 °C</string>
+    <string name="temperature_range_above_ten">Above 10 °C</string>
+    <string name="patterns_stat_of_all">of %1$d</string>
+    <string name="patterns_stat_all">all %1$s</string>
+    <string name="patterns_rating_chart_filtered">Highlighted: walks that match the filters. Line: their weekly average.</string>
+    <string name="patterns_rating_chart_filtered_no_line">Highlighted: walks that match the filters.</string>
+    <string name="patterns_rating_chart_filtered_empty">None of the matching walks are rated.</string>
+    <string name="patterns_no_matches">No walks match the filters</string>
+    <string name="patterns_period_7_days">7 d</string>
+    <string name="patterns_period_30_days">30 d</string>
+    <string name="patterns_period_90_days">90 d</string>
+    <string name="patterns_period_all">All</string>
+    <string name="patterns_stat_walks">Walks</string>
+    <string name="patterns_stat_time">Time</string>
+    <string name="patterns_stat_rating">Avg rating</string>
+    <string name="patterns_stat_no_rating" translatable="false">–</string>
+    <string name="patterns_stat_up">↑ %1$s vs previous</string>
+    <string name="patterns_stat_down">↓ %1$s vs previous</string>
+    <string name="patterns_stat_unchanged">Same as previous</string>
+    <string name="patterns_stat_hours">%1$,d h</string>
+    <string name="patterns_stat_average_duration">avg %1$s</string>
+    <string name="patterns_rating_value" translatable="false">%1$.1f</string>
+    <string name="patterns_rating_chart">Rating over time</string>
+    <string name="patterns_rating_chart_description">Each dot is a walk. Line: weekly average.</string>
+    <string name="patterns_rating_chart_description_no_line">Each dot is a walk.</string>
+    <string name="patterns_rating_chart_empty">No rated walks in this period.</string>
+    <string name="patterns_rating_chart_summary">Rated walks: %1$d. Average rating: %2$.1f of 7.</string>
+    <string name="patterns_better_walks">What goes with better walks</string>
+    <string name="patterns_better_walks_description">Average rating by group. Shows what tends to go together, not what causes it.</string>
+    <string name="patterns_better_walks_empty">There are not enough rated walks to compare yet.</string>
+    <string name="patterns_walk_length">Length</string>
+    <string name="walk_length_under_30_minutes">Under 30 min</string>
+    <string name="walk_length_up_to_an_hour">30–60 min</string>
+    <string name="walk_length_over_an_hour">Over 1 h</string>
+    <string name="patterns_behaviour">Behaviour</string>
+    <string name="patterns_behaviour_description">Share of walks where it was noted. Tap to see those walks.</string>
+    <string name="patterns_behaviour_empty">No behaviour to show for these walks.</string>
+    <plurals name="patterns_behaviour_filtered">
+        <item quantity="one">Share of the %1$d walk that matches the filters. The line marks the share of all walks in the period.</item>
+        <item quantity="other">Share of the %1$d walks that match the filters. The line marks the share of all walks in the period.</item>
+    </plurals>
+    <string name="patterns_count_of">%1$d of %2$d</string>
+    <string name="patterns_percent">%1$d%%</string>
+    <string name="patterns_mood_description">Average of the walks rated.</string>
+    <plurals name="patterns_mood_vs_previous">
+        <item quantity="one">Average of the walks rated, change vs previous %1$d day.</item>
+        <item quantity="other">Average of the walks rated, change vs previous %1$d days.</item>
+    </plurals>
+    <string name="patterns_mood_filtered">Average for these walks, change vs all walks in the period.</string>
+    <string name="patterns_mood_empty">No mood or focus ratings on these walks.</string>
+    <string name="patterns_change_up" translatable="false">↑ %1$s</string>
+    <string name="patterns_change_down" translatable="false">↓ %1$s</string>
+    <string name="patterns_change_none" translatable="false">± %1$s</string>
+    <string name="patterns_change_up_description">up %1$s</string>
+    <string name="patterns_change_down_description">down %1$s</string>
+    <string name="patterns_change_none_description">unchanged</string>
+    <string name="patterns_health">Health &amp; stool</string>
+    <string name="patterns_health_empty">No health concerns noted on these walks.</string>
+    <string name="patterns_health_last">last %1$s</string>
+    <string name="patterns_health_stool">Stool %1$.1f times a day on average</string>
+    <string name="patterns_health_stool_empty">No stool noted on these walks.</string>
+    <string name="patterns_health_texture" translatable="false">%1$s %2$d</string>
+    <string name="patterns_walks_empty">No walks to show</string>
+    <string name="patterns_no_walks_in_period">No walks in this period</string>
+    <string name="patterns_no_walks">No walks logged yet</string>
+    <string name="patterns_no_dog">Register a dog on the Dogs tab to see its patterns.</string>
     <string name="dog_title">Dogs</string>
     <string name="dog_none_registered">No dog registered yet. Add one to start logging walks.</string>
     <string name="dog_section_dogs">Your dogs</string>

@@ -7,18 +7,15 @@ import com.example.walklogger.core.model.Dog
 import com.example.walklogger.core.model.Walk
 import com.example.walklogger.core.model.groupByStartDate
 import com.example.walklogger.core.model.startDate
-import com.example.walklogger.core.model.startLocalTime
-import com.example.walklogger.core.ui.component.TimelineWalk
+import com.example.walklogger.core.ui.component.toTimelineWalk
 import com.example.walklogger.domain.ObserveWalkDistancesUseCase
 import com.example.walklogger.domain.ObserveWalkHistoryUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.ZoneId
 import javax.inject.Inject
 import kotlin.math.roundToInt
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -118,7 +115,9 @@ class CalendarViewModel @Inject constructor(
                     isEnabled = !day.isAfter(today),
                 )
             },
-            walks = walksByDate[date].orEmpty().map { it.toUiState(clock.zone, distances[it.id]) },
+            walks = walksByDate[date].orEmpty().map {
+                it.toTimelineWalk(clock.zone, distances[it.id])
+            },
             isCurrentMonth = month == YearMonth.from(today),
             canStartLiveWalk = date == today,
             activeDogName = activeDog?.name,
@@ -126,14 +125,3 @@ class CalendarViewModel @Inject constructor(
         )
     }
 }
-
-private fun Walk.toUiState(zone: ZoneId, distanceMeters: Double?) = TimelineWalk(
-    id = id,
-    startTime = startLocalTime(zone),
-    equipment = equipment,
-    rating = rating,
-    note = notes,
-    duration = (checkNotNull(endTime) { "walk $id has not finished" } - startTime).milliseconds,
-    distanceMeters = distanceMeters,
-    hasPassedStool = stool?.passed,
-)

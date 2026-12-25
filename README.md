@@ -14,11 +14,19 @@ weather at the time. Walks can be timed live or logged afterwards, and are brows
   turquoise at the end, with a dot at the start and a flag at the end. Points outside the walk's times are
   hidden, not deleted. Needs a [Maps API key](#maps-api-key).
 - **Distance**: the length of a recorded route in km, shown when finishing the walk, in the walk detail
-  and in the day timeline, with the day's total next to its total time on Log and Calendar.
+  and in the day timeline on Log and Calendar, with the day's total next to its total time.
 - **Past walk**: log a walk afterwards with its date and times, on any day.
 - **Weather**: fetched automatically from [Open-Meteo](https://open-meteo.com/) for the walk's time and
   place (the device's precise location, or else a chosen place), and editable by hand.
 - **Calendar**: month grid with a rating face per day, with the walks of the selected day.
+- **Patterns**: the active dog's walks over 7, 30 or 90 days or all time: walk count, time and average
+  rating compared with the period before, and a chart of the ratings with their weekly average. Filter on
+  rating, equipment, time of day, handler, weather, behaviour, health and unusual stool colour to hold the
+  matching walks against all walks in the period. Without a filter, the average rating per equipment, time of
+  day, weather and walk length shows what tends to go with better walks. The most common
+  behaviours are shown with their share of the walks, and each opens the walks it was noted on,
+  as does each health concern. Mood and focus ratings are averaged, and stool is shown as times per day and by
+  texture.
 - **Walk detail**: read-only view of a logged walk with its route map, with edit and delete.
 - **Dogs**: register several dogs, pick the active one; deleted dogs keep their history.
 - Light and dark theme, following the system or chosen in Settings.

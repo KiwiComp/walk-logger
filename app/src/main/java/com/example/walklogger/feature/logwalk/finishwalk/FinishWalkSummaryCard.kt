@@ -29,6 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.walklogger.R
 import com.example.walklogger.core.ui.component.EditDonePillButton
+import com.example.walklogger.core.ui.component.SelectableChip
 import com.example.walklogger.core.ui.component.durationWithDistance
 import com.example.walklogger.core.ui.theme.AppRadius
 import com.example.walklogger.core.ui.theme.AppSpacing
@@ -38,7 +39,6 @@ import com.example.walklogger.feature.logwalk.WalkTimesState
 import com.example.walklogger.feature.logwalk.WeatherFormActions
 import com.example.walklogger.feature.logwalk.WeatherFormState
 import com.example.walklogger.feature.logwalk.component.AddHandlerDialog
-import com.example.walklogger.feature.logwalk.component.SelectableChip
 import com.example.walklogger.feature.logwalk.component.WeatherContent
 import com.example.walklogger.feature.logwalk.component.WhenSection
 import com.example.walklogger.feature.logwalk.preview.LogWalkPreviewData

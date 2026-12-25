@@ -28,12 +28,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.walklogger.R
 import com.example.walklogger.core.ui.component.RatingFace
+import com.example.walklogger.core.ui.component.dayMonthPattern
 import com.example.walklogger.core.ui.component.durationWithDistance
+import com.example.walklogger.core.ui.component.labelRes
 import com.example.walklogger.core.ui.theme.AppRadius
 import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
-import com.example.walklogger.feature.logwalk.component.labelRes
 import com.example.walklogger.feature.walkdetail.WalkDetailUiState
 import com.example.walklogger.feature.walkdetail.preview.WalkDetailPreviewData
 import java.time.format.DateTimeFormatter
@@ -47,7 +48,10 @@ private val TimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:m
 internal fun WalkHeroCard(uiState: WalkDetailUiState, modifier: Modifier = Modifier) {
     val colors = AppTheme.colors
     val locale = LocalConfiguration.current.locales[0]
-    val dateFormatter = remember(locale) { DateTimeFormatter.ofPattern("EEE d MMM", locale) }
+    val datePattern = "EEE ${dayMonthPattern(uiState.showsYear)}"
+    val dateFormatter = remember(locale, datePattern) {
+        DateTimeFormatter.ofPattern(datePattern, locale)
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()

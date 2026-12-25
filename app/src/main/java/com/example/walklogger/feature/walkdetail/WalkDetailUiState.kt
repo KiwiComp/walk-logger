@@ -18,6 +18,7 @@ data class WalkDetailUiState(
     /** True when the walk no longer exists; the screen closes. */
     val isNotFound: Boolean = false,
     val date: LocalDate? = null,
+    val showsYear: Boolean = false,
     val startTime: LocalTime? = null,
     val endTime: LocalTime? = null,
     val dogName: String? = null,
