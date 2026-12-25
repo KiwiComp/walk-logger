@@ -79,10 +79,12 @@ com.example.walklogger
 │   ├── patterns/              PatternsViewModel (holds the WalkFilter, offers PatternsFilterOptions) + PatternsUiState;
 │   │                          List<Walk>.toOverview (PatternsOverviewMapper) turns the walks
 │   │                          into what PatternsScreen shows: component/ PatternsToolbar (period and Filter), FilterSheet,
-│   │                          ActiveFilterRow, StatTiles (compared with the period before, or with the whole period when filtered),
+│   │                          ActiveFilterRow, StatTiles (walk count, time and average rating; count and rating are compared with the period
+│   │                          before, or all three with the whole period when filtered),
 │   │                          RatingChart (drawn on a Canvas, no chart library), BetterWalksCard (average rating per group, hidden while filtered),
-│   │                          BehaviourCard (how often each behaviour was noted), MoodCard (average per mood and focus aspect) and
-│   │                          HealthCard (concerns noted, stools per day and their texture); a behaviour or concern opens
+│   │                          BehaviourCard (how often each behaviour was noted), MoodCard (average per mood and focus aspect,
+│   │                          compared like the rating) and HealthCard (concerns noted, stools per day, hidden while filtered, and their
+│   │                          texture); a behaviour or concern opens
 │   │                          walks/ PatternWalksViewModel + PatternWalksScreen, its walks within the filter day by day
 │   ├── settings/              SettingsViewModel + SettingsScreen, pushed from Log's header: LocationSetting is a card whose
 │   │                          StatusTag shows whether location is allowed, and lets the user allow it later (dialog or system settings, through
@@ -90,7 +92,7 @@ com.example.walklogger
 │   │                          or System with a SegmentedToggle, and a failed save shows a snackbar
 │   └── dog/                   DogViewModel + DogScreen (dog cards with details, Active or Switch, Add dog, deleted dogs dashed) composed from
 │                              component/ (DogList); deleting a dog soft-deletes it (`isHidden`) so its walks stay, and it can
-│                              still be selected as active to read its history in Log and Calendar, but not to log walks
+│                              still be selected as active to read its history in Log, Calendar and Patterns, but not to log walks
 │                              or edit them;
 │                              registerdog/ RegisterDogViewModel + RegisterDogScreen (name, breed, birth date, weight in a card;
 │                              Add dog / Save changes in a bottom bar, Delete dog under the card when editing)
@@ -177,7 +179,7 @@ com.example.walklogger
 - **Depend on interfaces.** Every repository has a fake in `src/test` so ViewModels are
   unit-testable on the JVM.
 - **Route arguments reach the ViewModel by assisted injection.** `NewWalkViewModel` and
-  `LogPastWalkViewModel` take their `date` (and the walk screens their `walkId`, `PatternWalksViewModel` its filter) through an `@AssistedFactory` rather than `SavedStateHandle`, because
+  `LogPastWalkViewModel` take their `date` (and the walk screens their `walkId`, `PatternWalksViewModel` its filter and criterion) through an `@AssistedFactory` rather than `SavedStateHandle`, because
   `SavedStateHandle` needs Android's `Bundle` and would push ViewModel tests off the JVM.
 - **Pushed screens hide the bottom bar.** Anything that is not a `TopLevelDestination`
   (new walk, log past walk, walk detail, the walks behind a pattern, register dog, settings) is a full-screen task with a leading back chevron

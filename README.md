@@ -1,7 +1,8 @@
 # WalkLogger
 
 An Android app for logging dog walks: who walked, how it went, stool, behaviour, medical notes and the
-weather at the time. Walks can be timed live or logged afterwards, and are browsed per day, week and month.
+weather at the time. Walks can be timed live or logged afterwards, are browsed per day, week and month, and
+are summed up as patterns over time.
 
 ## Features
 
@@ -19,14 +20,16 @@ weather at the time. Walks can be timed live or logged afterwards, and are brows
 - **Weather**: fetched automatically from [Open-Meteo](https://open-meteo.com/) for the walk's time and
   place (the device's precise location, or else a chosen place), and editable by hand.
 - **Calendar**: month grid with a rating face per day, with the walks of the selected day.
-- **Patterns**: the active dog's walks over 7, 30 or 90 days or all time: walk count, time and average
-  rating compared with the period before, and a chart of the ratings with their weekly average. Filter on
-  rating, equipment, time of day, handler, weather, behaviour, health and unusual stool colour to hold the
-  matching walks against all walks in the period. Without a filter, the average rating per equipment, time of
-  day, weather and walk length shows what tends to go with better walks. The most common
-  behaviours are shown with their share of the walks, and each opens the walks it was noted on,
-  as does each health concern. Mood and focus ratings are averaged, and stool is shown as times per day and by
-  texture.
+- **Patterns**: the active dog's walks over 7, 30 or 90 days or all time.
+  - Walk count, time, average rating and mood and focus averages, all but the time compared with the period
+    before, and a chart of the ratings with their weekly average.
+  - What tends to go with better walks: the average rating per equipment, time of day, weather and walk
+    length (without a filter).
+  - The most common behaviours with their share of the walks, and the health concerns; each opens the walks
+    it was noted on.
+  - Stool as times per day (without a filter) and by texture.
+  - Filter on rating, equipment, time of day, handler, weather, behaviour, health and unusual stool colour to
+    compare the matching walks with all walks in the period.
 - **Walk detail**: read-only view of a logged walk with its route map, with edit and delete.
 - **Dogs**: register several dogs, pick the active one; deleted dogs keep their history.
 - Light and dark theme, following the system or chosen in Settings.
@@ -44,6 +47,9 @@ weather at the time. Walks can be timed live or logged afterwards, and are brows
 <img width="150" alt="Screenshot_20261117_183014" src="https://github.com/user-attachments/assets/6264d262-191f-4ddd-b875-61bdeaef376d" />
 <img width="150" alt="Screenshot_20261117_183325" src="https://github.com/user-attachments/assets/bc73498c-6714-4d9e-9a28-d20d303562e1" />
 <img width="150" alt="Screenshot_20261120_123833" src="https://github.com/user-attachments/assets/0e13ec07-a042-44d9-9d90-57c728eb9e91" />
+<img width="150" alt="Patterns overview" src="https://github.com/user-attachments/assets/a6624e43-8d45-41a7-80db-ab6c06c65c69" />
+<img width="150" alt="Patterns, what goes with better walks" src="https://github.com/user-attachments/assets/d5ed5434-68b1-452e-9887-06484a5aae99" />
+<img width="150" alt="Patterns filter sheet" src="https://github.com/user-attachments/assets/614d45df-d8a7-4205-9901-fc847ac097f6" />
 
 ### Dark mode
 <img width="150" alt="Screenshot_20261120_124228" src="https://github.com/user-attachments/assets/4f397b31-4647-4acb-902d-5132f3516cba" />
@@ -52,6 +58,7 @@ weather at the time. Walks can be timed live or logged afterwards, and are brows
 <img width="150" alt="Screenshot_20261120_124136" src="https://github.com/user-attachments/assets/ab71aef1-6e2d-4de4-adcd-fe0ee27a2214" />
 <img width="150" alt="Screenshot_20261120_124207" src="https://github.com/user-attachments/assets/3edfef73-8611-4ca8-94bc-771a842dcf71" />
 <img width="150" alt="Screenshot_20261120_124040" src="https://github.com/user-attachments/assets/53bd6ee2-361e-4ff6-bffd-98abe3d7a897" />
+<img width="150" alt="Patterns overview, dark" src="https://github.com/user-attachments/assets/03171e0c-d55e-4590-9ee1-787b9f95dab2" />
 
 ## Tech stack
 
