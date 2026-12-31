@@ -130,4 +130,4 @@ Custom skills in [.claude/skills](.claude/skills):
 | `/new-feature` | Clarifies a new feature, shares a plan and implements it once approved. |
 | `/verify` | Formats, builds and runs style check, lint, unit tests and, when needed, instrumented tests. |
 | `/review-changes` | Reviews the branch for bugs, rule breaks and documentation it makes wrong that would block a merge. |
-| `/pull-request` | Commits, pushes the branch and opens a pull request. |
+| `/pull-request` | Takes screenshots of changed UI (light and dark), commits, pushes the branch and opens a pull request. |
