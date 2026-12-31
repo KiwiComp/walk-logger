@@ -23,6 +23,18 @@ any default attribution behavior.
 - Run the checks in `.claude/skills/verify/SKILL.md`. If anything fails,
   stop and report the output. Never weaken or skip a test to continue.
 
+## Screenshots
+
+Only if UI was added or changed. Skip this step otherwise.
+
+- Start the app on the emulator with English as the app language, and take one screenshot per
+  changed screen in light and in dark mode.
+- Pick the screens from the feature packages changed in the diff. Ask the developer if it is unclear
+  which screens are affected.
+- Only photograph what is visible in the UI. No pictures of logic-only changes.
+- Save the files in `/Users/kiwicomp/Desktop/WalkLogger-skarmdumpar/<branch>/` with English file names.
+- Never commit the screenshots or add them to the repository.
+
 ## Commit
 
 - Stage only files that belong to the branch's task. Never stage build/, .gradle/, .idea/,
@@ -52,7 +64,7 @@ any default attribution behavior.
   | `## Summary`      | Always. What changed in the branch.                                                                                                                 |
   | `## Verification` | Always. How the change was verified: build, app started on emulator, manual checks. CI (`pull-request-checks.yml`) also runs the style check, build, unit tests and lint on the PR. |
   | `## Tests`        | Only if tests were run: each test task and its result. Leave the heading out otherwise.                                                             |
-  | `## Screenshots`  | Only if UI was added or changed. Don't take screenshots yourself: add the heading with `- TODO` and ask the developer in the report to add them.    |
+  | `## Screenshots`  | Only if UI was added or changed. List the file names of the screenshots taken, or `- TODO` if they could not be taken. Do not link to the local folder. |
   | `## Notes`        | Only if something important is not covered above, such as something that could not be verified or needs follow-up. Leave the heading out otherwise. |
 
 
@@ -82,4 +94,5 @@ Answer the developer with:
 
 - the branch and the commits that were pushed,
 - the pull request URL,
+- the folder with the screenshots, if any were taken,
 - anything that stopped or changed the steps above.
