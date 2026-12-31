@@ -33,15 +33,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val darkTheme = themeMode?.isDark() ?: return@setContent
-            // Re-run on theme change so the navigation bar icons follow the app's theme, not the system's.
+            // Re-run on theme change so the system bar icons follow the app's theme, not the system's.
             DisposableEffect(darkTheme) {
-                enableEdgeToEdge(
-                    // Every tab has a dark header, so status-bar icons are always light.
-                    statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-                    navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) {
-                        darkTheme
-                    },
-                )
+                val barStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) {
+                    darkTheme
+                }
+                enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
                 onDispose {}
             }
             WalkLoggerTheme(darkTheme = darkTheme) {
