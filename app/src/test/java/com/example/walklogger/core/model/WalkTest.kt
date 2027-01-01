@@ -48,20 +48,6 @@ class WalkTest {
     }
 
     @Test
-    fun `stool that was not passed cannot be described`() {
-        Stool(passed = false)
-        Stool(
-            passed = true,
-            quantity = StoolQuantity.SMALL,
-            texture = StoolTexture.HARD,
-            colour = StoolColour.BLACK,
-        )
-        assertThrows(IllegalArgumentException::class.java) {
-            Stool(passed = false, colour = StoolColour.GREY)
-        }
-    }
-
-    @Test
     fun `only the brown shades are typical stool colours`() {
         assertEquals(
             setOf(StoolColour.LIGHT_BROWN, StoolColour.MEDIUM_BROWN, StoolColour.DARK_BROWN),

@@ -12,12 +12,16 @@ import com.example.walklogger.core.model.MedicalConcern
 import com.example.walklogger.core.model.OptionalRating
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.model.Walk
-import com.example.walklogger.core.model.withColour
+import com.example.walklogger.core.model.addStool
+import com.example.walklogger.core.model.removeStool
+import com.example.walklogger.core.model.toggleColour
+import com.example.walklogger.core.model.toggleSpecialCase
+import com.example.walklogger.core.model.toggleTexture
+import com.example.walklogger.core.model.updateStoolAt
 import com.example.walklogger.core.model.withPassed
-import com.example.walklogger.core.model.withQuantity
-import com.example.walklogger.core.model.withTexture
 import com.example.walklogger.domain.FetchWalkWeatherUseCase
 import com.example.walklogger.domain.LocationPermissionUseCase
 import dagger.assisted.Assisted
@@ -172,16 +176,26 @@ class WalkFormEditor private constructor(
 
     override fun expandStool() = input.update { it.copy(isStoolExpanded = true) }
 
-    override fun selectStoolQuantity(value: StoolQuantity) = input.update {
-        it.copy(stool = it.stool.withQuantity(value))
+    override fun addStool() = input.update { it.copy(stool = it.stool?.addStool()) }
+
+    override fun removeStool(index: Int) = input.update {
+        it.copy(stool = it.stool?.removeStool(index))
     }
 
-    override fun selectStoolTexture(value: StoolTexture) = input.update {
-        it.copy(stool = it.stool.withTexture(value))
+    override fun selectStoolQuantity(index: Int, value: StoolQuantity) = input.update {
+        it.copy(stool = it.stool?.updateStoolAt(index) { stool -> stool.copy(quantity = value) })
     }
 
-    override fun selectStoolColour(value: StoolColour?) = input.update {
-        it.copy(stool = it.stool.withColour(value))
+    override fun toggleStoolTexture(index: Int, value: StoolTexture) = input.update {
+        it.copy(stool = it.stool?.updateStoolAt(index) { stool -> stool.toggleTexture(value) })
+    }
+
+    override fun toggleStoolColour(index: Int, value: StoolColour) = input.update {
+        it.copy(stool = it.stool?.updateStoolAt(index) { stool -> stool.toggleColour(value) })
+    }
+
+    override fun toggleStoolSpecialCase(index: Int, value: StoolSpecialCase) = input.update {
+        it.copy(stool = it.stool?.updateStoolAt(index) { stool -> stool.toggleSpecialCase(value) })
     }
 
     override fun clearStool() = input.update { it.copy(stool = null) }

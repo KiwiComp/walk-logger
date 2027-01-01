@@ -10,8 +10,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.walklogger.R
 import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.ui.component.SegmentedToggle
 import com.example.walklogger.core.ui.theme.AppSpacing
@@ -19,16 +21,19 @@ import com.example.walklogger.core.ui.theme.WalkLoggerTheme
 
 /**
  * "Stool" form section. It is never folded away: [stool] stays null until the handler actively picks
- * Yes or No, and Clear returns it to null. The description rows only show after Yes; the chevron folds them
- * into a summary line and opens them again.
+ * Yes or No, and Clear returns it to null. The stools only show after Yes; the chevron folds them into
+ * summary lines and opens them again.
  */
 @Composable
 internal fun StoolSection(
-    stool: Stool?,
+    stool: StoolAnswer?,
     onPassedSelect: (Boolean) -> Unit,
-    onQuantitySelect: (StoolQuantity) -> Unit,
-    onTextureSelect: (StoolTexture) -> Unit,
-    onColourSelect: (StoolColour?) -> Unit,
+    onAdd: () -> Unit,
+    onRemove: (Int) -> Unit,
+    onQuantitySelect: (Int, StoolQuantity) -> Unit,
+    onTextureToggle: (Int, StoolTexture) -> Unit,
+    onColourToggle: (Int, StoolColour) -> Unit,
+    onSpecialCaseToggle: (Int, StoolSpecialCase) -> Unit,
     onClear: () -> Unit,
     expanded: Boolean,
     onFold: () -> Unit,
@@ -58,16 +63,17 @@ internal fun StoolSection(
                 },
             )
             AnimatedVisibility(visible = passed) {
-                if (expanded) {
-                    StoolDescriptors(
-                        stool = stool,
-                        onQuantitySelect = onQuantitySelect,
-                        onTextureSelect = onTextureSelect,
-                        onColourSelect = onColourSelect,
-                    )
-                } else {
-                    StoolSummary(stool = stool, onClick = onExpand)
-                }
+                StoolEntries(
+                    stools = stool?.stools.orEmpty(),
+                    expanded = expanded,
+                    onExpand = onExpand,
+                    onAdd = onAdd,
+                    onRemove = onRemove,
+                    onQuantitySelect = onQuantitySelect,
+                    onTextureToggle = onTextureToggle,
+                    onColourToggle = onColourToggle,
+                    onSpecialCaseToggle = onSpecialCaseToggle,
+                )
             }
         }
     }
@@ -78,61 +84,20 @@ internal fun StoolSection(
 private fun StoolSectionPreview() {
     WalkLoggerTheme {
         StoolSection(
-            stool = Stool(
-                passed = true,
-                quantity = StoolQuantity.NORMAL,
-                texture = StoolTexture.FIRM,
-                colour = StoolColour.MEDIUM_BROWN,
+            stool = StoolAnswer(
+                stools = listOf(
+                    Stool(quantity = StoolQuantity.NORMAL, textures = listOf(StoolTexture.FIRM)),
+                ),
             ),
             onPassedSelect = {},
-            onQuantitySelect = {},
-            onTextureSelect = {},
-            onColourSelect = {},
+            onAdd = {},
+            onRemove = {},
+            onQuantitySelect = { _, _ -> },
+            onTextureToggle = { _, _ -> },
+            onColourToggle = { _, _ -> },
+            onSpecialCaseToggle = { _, _ -> },
             onClear = {},
             expanded = true,
-            onFold = {},
-            onExpand = {},
-            modifier = Modifier.padding(AppSpacing.lg),
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun StoolSectionUnansweredPreview() {
-    WalkLoggerTheme {
-        StoolSection(
-            stool = null,
-            onPassedSelect = {},
-            onQuantitySelect = {},
-            onTextureSelect = {},
-            onColourSelect = {},
-            onClear = {},
-            expanded = true,
-            onFold = {},
-            onExpand = {},
-            modifier = Modifier.padding(AppSpacing.lg),
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun StoolSectionFoldedPreview() {
-    WalkLoggerTheme {
-        StoolSection(
-            stool = Stool(
-                passed = true,
-                quantity = StoolQuantity.NORMAL,
-                texture = StoolTexture.FIRM,
-                colour = StoolColour.MEDIUM_BROWN,
-            ),
-            onPassedSelect = {},
-            onQuantitySelect = {},
-            onTextureSelect = {},
-            onColourSelect = {},
-            onClear = {},
-            expanded = false,
             onFold = {},
             onExpand = {},
             modifier = Modifier.padding(AppSpacing.lg),

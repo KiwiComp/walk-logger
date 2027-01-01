@@ -56,7 +56,9 @@ sealed interface WalkCriterion {
 
     @Serializable
     data object UnusualStoolColour : WalkCriterion {
-        override fun matches(walk: Walk, zone: ZoneId) = walk.stool?.colour?.isTypical == false
+        override fun matches(walk: Walk, zone: ZoneId) = walk.stool?.stools.orEmpty().any { stool ->
+            stool.colours.any { !it.isTypical } || stool.specialCases.isNotEmpty()
+        }
     }
 }
 

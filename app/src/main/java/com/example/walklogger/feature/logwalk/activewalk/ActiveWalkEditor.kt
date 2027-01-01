@@ -4,14 +4,19 @@ import com.example.walklogger.R
 import com.example.walklogger.core.common.runCatchingCancellable
 import com.example.walklogger.core.data.WalkRepository
 import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.model.Walk
-import com.example.walklogger.core.model.withColour
+import com.example.walklogger.core.model.addStool
+import com.example.walklogger.core.model.removeStool
+import com.example.walklogger.core.model.toggleColour
+import com.example.walklogger.core.model.toggleSpecialCase
+import com.example.walklogger.core.model.toggleTexture
+import com.example.walklogger.core.model.updateStoolAt
 import com.example.walklogger.core.model.withPassed
-import com.example.walklogger.core.model.withQuantity
-import com.example.walklogger.core.model.withTexture
 import com.example.walklogger.feature.logwalk.MAX_NOTES_LENGTH
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
@@ -28,7 +33,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** The note and stool answer of the walk in progress, the user's edits laid over what is stored. */
-data class ActiveWalkEdits(val note: String, val stool: Stool?, val isStoolExpanded: Boolean)
+data class ActiveWalkEdits(val note: String, val stool: StoolAnswer?, val isStoolExpanded: Boolean)
 
 /**
  * Holds the note and stool answer of the walk in progress for its ViewModel, and stores each edit as
@@ -91,12 +96,21 @@ class ActiveWalkEditor(
         isStoolExpanded.value = true
     }
 
-    fun selectStoolQuantity(value: StoolQuantity) = editStool { it.withQuantity(value) }
+    fun addStool() = editStool { it?.addStool() }
 
-    fun selectStoolTexture(value: StoolTexture) = editStool { it.withTexture(value) }
+    fun removeStool(index: Int) = editStool { it?.removeStool(index) }
 
-    /** A null [value] removes the colour. */
-    fun selectStoolColour(value: StoolColour?) = editStool { it.withColour(value) }
+    fun selectStoolQuantity(index: Int, value: StoolQuantity) =
+        editStoolAt(index) { it.copy(quantity = value) }
+
+    fun toggleStoolTexture(index: Int, value: StoolTexture) =
+        editStoolAt(index) { it.toggleTexture(value) }
+
+    fun toggleStoolColour(index: Int, value: StoolColour) =
+        editStoolAt(index) { it.toggleColour(value) }
+
+    fun toggleStoolSpecialCase(index: Int, value: StoolSpecialCase) =
+        editStoolAt(index) { it.toggleSpecialCase(value) }
 
     fun pause() {
         noteSaver.cancel()
@@ -107,7 +121,11 @@ class ActiveWalkEditor(
         stoolSaver = saveStool()
     }
 
-    private fun editStool(edit: (Stool?) -> Stool?) = stool.update {
+    private fun editStoolAt(index: Int, edit: (Stool) -> Stool) = editStool {
+        it?.updateStoolAt(index, edit)
+    }
+
+    private fun editStool(edit: (StoolAnswer?) -> StoolAnswer?) = stool.update {
         StoolEdit(
             edit(
                 if (it != null) {
@@ -151,5 +169,5 @@ class ActiveWalkEditor(
     }
 
     /** Wraps the pick so a cleared answer (null) can be told apart from an untouched section. */
-    private data class StoolEdit(val stool: Stool?)
+    private data class StoolEdit(val stool: StoolAnswer?)
 }

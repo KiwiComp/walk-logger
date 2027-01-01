@@ -6,6 +6,7 @@ import com.example.walklogger.core.model.Equipment
 import com.example.walklogger.core.model.MedicalConcern
 import com.example.walklogger.core.model.OptionalRating
 import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
 import com.example.walklogger.core.model.StoolTexture
@@ -32,11 +33,14 @@ internal object WalkDetailPreviewData {
         handlers = listOf("Kim"),
         equipment = Equipment.COLLAR,
         rating = 5,
-        stool = Stool(
-            passed = true,
-            quantity = StoolQuantity.LARGE,
-            texture = StoolTexture.SOFT,
-            colour = StoolColour.YELLOWY_BROWN,
+        stool = StoolAnswer(
+            stools = listOf(
+                Stool(
+                    quantity = StoolQuantity.LARGE,
+                    textures = listOf(StoolTexture.SOFT),
+                    colours = listOf(StoolColour.YELLOWY_BROWN),
+                ),
+            ),
         ),
         optionalRatings = mapOf(
             OptionalRating.REACTIVITY to 6,

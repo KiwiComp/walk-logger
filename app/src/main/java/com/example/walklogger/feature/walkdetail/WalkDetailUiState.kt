@@ -6,7 +6,7 @@ import com.example.walklogger.core.model.Coordinates
 import com.example.walklogger.core.model.Equipment
 import com.example.walklogger.core.model.MedicalConcern
 import com.example.walklogger.core.model.OptionalRating
-import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.WalkWeather
 import java.time.Duration
 import java.time.LocalDate
@@ -28,7 +28,7 @@ data class WalkDetailUiState(
     val equipment: Equipment? = null,
     val rating: Int? = null,
     val optionalRatings: Map<OptionalRating, Int> = emptyMap(),
-    val stool: Stool? = null,
+    val stool: StoolAnswer? = null,
     val weather: WalkWeather? = null,
     val behaviourIssues: List<BehaviourIssue> = emptyList(),
     val medicalConcerns: List<MedicalConcern> = emptyList(),

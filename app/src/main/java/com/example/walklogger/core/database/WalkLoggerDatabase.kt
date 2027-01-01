@@ -13,6 +13,7 @@ import com.example.walklogger.core.database.entity.DogEntity
 import com.example.walklogger.core.database.entity.HandlerEntity
 import com.example.walklogger.core.database.entity.MedicalConcernEntity
 import com.example.walklogger.core.database.entity.RoutePointEntity
+import com.example.walklogger.core.database.entity.StoolEventEntity
 import com.example.walklogger.core.database.entity.WalkBehaviourIssueEntity
 import com.example.walklogger.core.database.entity.WalkEntity
 import com.example.walklogger.core.database.entity.WalkMedicalConcernEntity
@@ -27,8 +28,9 @@ import com.example.walklogger.core.database.entity.WalkMedicalConcernEntity
         MedicalConcernEntity::class,
         WalkMedicalConcernEntity::class,
         RoutePointEntity::class,
+        StoolEventEntity::class,
     ],
-    version = 12,
+    version = 15,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = WalkLoggerDatabase.Migration1To2::class),
@@ -42,9 +44,12 @@ import com.example.walklogger.core.database.entity.WalkMedicalConcernEntity
         AutoMigration(from = 9, to = 10),
         AutoMigration(from = 10, to = 11, spec = WalkLoggerDatabase.Migration10To11::class),
         AutoMigration(from = 11, to = 12),
+        AutoMigration(from = 12, to = 13, spec = WalkLoggerDatabase.Migration12To13::class),
+        AutoMigration(from = 13, to = 14, spec = WalkLoggerDatabase.Migration13To14::class),
+        AutoMigration(from = 14, to = 15, spec = WalkLoggerDatabase.Migration14To15::class),
     ],
 )
-@TypeConverters(StringListConverter::class)
+@TypeConverters(StringListConverter::class, StoolListConverters::class)
 abstract class WalkLoggerDatabase : RoomDatabase() {
     abstract fun walkDao(): WalkDao
     abstract fun dogDao(): DogDao
@@ -88,6 +93,59 @@ abstract class WalkLoggerDatabase : RoomDatabase() {
     @DeleteColumn(tableName = "walks", columnName = "wind")
     @DeleteColumn(tableName = "walks", columnName = "snow")
     class Migration10To11 : AutoMigrationSpec
+
+    /**
+     * A stool can now have several textures, colours and special cases. The single values are renamed
+     * to the list columns, which hold the same names. Blood and white specks were colours, so they move
+     * to special cases and leave the colour empty.
+     */
+    @RenameColumn(
+        tableName = "walks",
+        fromColumnName = "stoolTexture",
+        toColumnName = "stoolTextures",
+    )
+    @RenameColumn(
+        tableName = "walks",
+        fromColumnName = "stoolColour",
+        toColumnName = "stoolColours",
+    )
+    class Migration12To13 : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "UPDATE walks SET stoolSpecialCases = 'BLOOD' WHERE stoolColours = 'RED_STREAKED'",
+            )
+            db.execSQL(
+                "UPDATE walks SET stoolSpecialCases = 'WHITE_SPECKS' WHERE stoolColours = 'WHITE_SPECKED'",
+            )
+            db.execSQL(
+                "UPDATE walks SET stoolColours = '' WHERE stoolColours IN ('RED_STREAKED', 'WHITE_SPECKED')",
+            )
+        }
+    }
+
+    /**
+     * Each walk's single stool becomes a row in stool_events, so a walk can have several.
+     * A Yes without any description becomes an undescribed stool, so it still counts.
+     */
+    class Migration13To14 : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "INSERT INTO stool_events (walkId, quantity, textures, colours, specialCases) " +
+                    "SELECT id, stoolQuantity, stoolTextures, stoolColours, stoolSpecialCases " +
+                    "FROM walks WHERE stoolPassed = 1",
+            )
+        }
+    }
+
+    /**
+     * Drops the stool columns [Migration13To14] has copied. A step of its own, since an auto migration
+     * drops columns before its spec can read them.
+     */
+    @DeleteColumn(tableName = "walks", columnName = "stoolQuantity")
+    @DeleteColumn(tableName = "walks", columnName = "stoolTextures")
+    @DeleteColumn(tableName = "walks", columnName = "stoolColours")
+    @DeleteColumn(tableName = "walks", columnName = "stoolSpecialCases")
+    class Migration14To15 : AutoMigrationSpec
 
     /** Seeds the default issues and concerns when the database is first created. */
     class SeedCallback : Callback() {

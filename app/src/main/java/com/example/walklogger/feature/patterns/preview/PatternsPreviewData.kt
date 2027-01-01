@@ -7,6 +7,7 @@ import com.example.walklogger.core.model.MedicalConcern
 import com.example.walklogger.core.model.OptionalRating
 import com.example.walklogger.core.model.Precipitation
 import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.model.TimeOfDay
@@ -204,15 +205,22 @@ internal object PatternsPreviewData {
                     4.0 + index % 10
                 },
             ).takeIf { index % 12 != 5 },
-            stool = Stool(
-                passed = true,
-                texture = when {
-                    index % 20 == 11 -> StoolTexture.LIQUID
-                    index % 6 == 0 -> StoolTexture.SOFT
-                    index % 13 == 7 -> StoolTexture.MUSHY
-                    else -> StoolTexture.FIRM
-                },
-                colour = if (index % 20 == 11) StoolColour.GREEN else StoolColour.MEDIUM_BROWN,
+            stool = StoolAnswer(
+                stools = listOf(
+                    Stool(
+                        textures = listOf(
+                            when {
+                                index % 20 == 11 -> StoolTexture.LIQUID
+                                index % 6 == 0 -> StoolTexture.SOFT
+                                index % 13 == 7 -> StoolTexture.MUSHY
+                                else -> StoolTexture.FIRM
+                            },
+                        ),
+                        colours = listOf(
+                            if (index % 20 == 11) StoolColour.GREEN else StoolColour.MEDIUM_BROWN,
+                        ),
+                    ),
+                ),
             ).takeIf { index % 5 != 4 },
         )
     }

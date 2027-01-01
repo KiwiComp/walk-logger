@@ -24,8 +24,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.walklogger.R
 import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.ui.component.AppSwitch
 import com.example.walklogger.core.ui.component.EditDonePillButton
@@ -33,8 +35,7 @@ import com.example.walklogger.core.ui.theme.AppRadius
 import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
-import com.example.walklogger.feature.logwalk.component.StoolDescriptors
-import com.example.walklogger.feature.logwalk.component.StoolSummary
+import com.example.walklogger.feature.logwalk.component.StoolEntries
 
 /**
  * The timer screen's stool card: a switch that is on once the dog has passed stool, with the
@@ -44,12 +45,15 @@ import com.example.walklogger.feature.logwalk.component.StoolSummary
  */
 @Composable
 internal fun ActiveStoolSection(
-    stool: Stool?,
+    stool: StoolAnswer?,
     expanded: Boolean,
     onPassedChange: (Boolean) -> Unit,
-    onQuantitySelect: (StoolQuantity) -> Unit,
-    onTextureSelect: (StoolTexture) -> Unit,
-    onColourSelect: (StoolColour?) -> Unit,
+    onAdd: () -> Unit,
+    onRemove: (Int) -> Unit,
+    onQuantitySelect: (Int, StoolQuantity) -> Unit,
+    onTextureToggle: (Int, StoolTexture) -> Unit,
+    onColourToggle: (Int, StoolColour) -> Unit,
+    onSpecialCaseToggle: (Int, StoolSpecialCase) -> Unit,
     onFold: () -> Unit,
     onExpand: () -> Unit,
     modifier: Modifier = Modifier,
@@ -93,16 +97,17 @@ internal fun ActiveStoolSection(
         AnimatedVisibility(visible = passed) {
             Column {
                 Spacer(Modifier.height(AppSpacing.md))
-                if (expanded) {
-                    StoolDescriptors(
-                        stool = stool,
-                        onQuantitySelect = onQuantitySelect,
-                        onTextureSelect = onTextureSelect,
-                        onColourSelect = onColourSelect,
-                    )
-                } else {
-                    StoolSummary(stool = stool, onClick = onExpand)
-                }
+                StoolEntries(
+                    stools = stool?.stools.orEmpty(),
+                    expanded = expanded,
+                    onExpand = onExpand,
+                    onAdd = onAdd,
+                    onRemove = onRemove,
+                    onQuantitySelect = onQuantitySelect,
+                    onTextureToggle = onTextureToggle,
+                    onColourToggle = onColourToggle,
+                    onSpecialCaseToggle = onSpecialCaseToggle,
+                )
             }
         }
     }
@@ -121,7 +126,7 @@ private fun ActiveStoolSectionOffPreview() {
 private fun ActiveStoolSectionExpandedPreview() {
     WalkLoggerTheme {
         ActiveStoolSectionPreview(
-            stool = Stool(passed = true, quantity = StoolQuantity.NORMAL),
+            stool = StoolAnswer(stools = listOf(Stool(quantity = StoolQuantity.NORMAL))),
             expanded = true,
         )
     }
@@ -132,11 +137,14 @@ private fun ActiveStoolSectionExpandedPreview() {
 private fun ActiveStoolSectionFoldedPreview() {
     WalkLoggerTheme {
         ActiveStoolSectionPreview(
-            stool = Stool(
-                passed = true,
-                quantity = StoolQuantity.NORMAL,
-                texture = StoolTexture.FIRM,
-                colour = StoolColour.MEDIUM_BROWN,
+            stool = StoolAnswer(
+                stools = listOf(
+                    Stool(
+                        quantity = StoolQuantity.NORMAL,
+                        textures = listOf(StoolTexture.FIRM),
+                        colours = listOf(StoolColour.MEDIUM_BROWN),
+                    ),
+                ),
             ),
             expanded = false,
         )
@@ -144,14 +152,17 @@ private fun ActiveStoolSectionFoldedPreview() {
 }
 
 @Composable
-private fun ActiveStoolSectionPreview(stool: Stool?, expanded: Boolean) {
+private fun ActiveStoolSectionPreview(stool: StoolAnswer?, expanded: Boolean) {
     ActiveStoolSection(
         stool = stool,
         expanded = expanded,
         onPassedChange = {},
-        onQuantitySelect = {},
-        onTextureSelect = {},
-        onColourSelect = {},
+        onAdd = {},
+        onRemove = {},
+        onQuantitySelect = { _, _ -> },
+        onTextureToggle = { _, _ -> },
+        onColourToggle = { _, _ -> },
+        onSpecialCaseToggle = { _, _ -> },
         onFold = {},
         onExpand = {},
         modifier = Modifier.padding(AppSpacing.lg),

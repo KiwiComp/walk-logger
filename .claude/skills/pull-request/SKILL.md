@@ -64,7 +64,7 @@ Only if UI was added or changed. Skip this step otherwise.
   | `## Summary`      | Always. What changed in the branch.                                                                                                                 |
   | `## Verification` | Always. How the change was verified: build, app started on emulator, manual checks. CI (`pull-request-checks.yml`) also runs the style check, build, unit tests and lint on the PR. |
   | `## Tests`        | Only if tests were run: each test task and its result. Leave the heading out otherwise.                                                             |
-  | `## Screenshots`  | Only if UI was added or changed. List the file names of the screenshots taken, or `- TODO` if they could not be taken. Do not link to the local folder. |
+  | `## Screenshots`  | Only if UI was added or changed. Always write `- TODO`; the developer adds the screenshots. Do not link to the local folder. |
   | `## Notes`        | Only if something important is not covered above, such as something that could not be verified or needs follow-up. Leave the heading out otherwise. |
 
 

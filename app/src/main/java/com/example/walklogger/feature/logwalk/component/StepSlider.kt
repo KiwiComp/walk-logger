@@ -36,9 +36,9 @@ import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
 import kotlin.math.roundToInt
 
-private val ThumbSize = 20.dp
-private val ThumbBorderWidth = 2.dp
-private val TrackHeight = 4.dp
+internal val ThumbSize = 20.dp
+internal val ThumbBorderWidth = 2.dp
+internal val TrackHeight = 4.dp
 
 /**
  * Picks one of [options] on a slider with each option's [label] under its stop. While [selected] is null
@@ -119,7 +119,7 @@ internal fun <T> StepSlider(
 
 /** Each label centred under its stop, nudged inwards at the ends so it stays inside the slider's width. */
 @Composable
-private fun StopLabels(labels: List<String>, color: Color) {
+internal fun StopLabels(labels: List<String>, color: Color) {
     Layout(
         content = {
             labels.forEach {

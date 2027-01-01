@@ -14,17 +14,18 @@ import com.example.walklogger.R
 import com.example.walklogger.core.model.Stool
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.ui.component.labelRes
 import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
 
-/** The folded description rows as one line, "Normal · Firm · Medium brown"; tapping it opens them again. */
+/** The description of one [Stool] as one line, "Normal · Firm · Medium brown"; tapping it opens the stools again. */
 @Composable
-internal fun StoolSummary(stool: Stool?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun StoolSummary(stool: Stool, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Text(
-        text = stool.summary(),
+        text = stool.summaryText(),
         style = MaterialTheme.typography.bodyMedium,
         color = AppTheme.colors.content,
         modifier = modifier
@@ -36,17 +37,14 @@ internal fun StoolSummary(stool: Stool?, onClick: () -> Unit, modifier: Modifier
 
 /** "No details" before any is picked. */
 @Composable
-private fun Stool?.summary(): String {
-    val parts = listOfNotNull(
-        this?.quantity?.labelRes,
-        this?.texture?.labelRes,
-        this?.colour?.labelRes,
-    )
+internal fun Stool.summaryText(): String {
+    val parts = listOfNotNull(quantity?.labelRes)
+        .plus(textures.map { it.labelRes })
+        .plus(colours.map { it.labelRes })
+        .plus(specialCases.map { it.labelRes })
         .map { stringResource(it) }
     return if (parts.isEmpty()) {
-        stringResource(
-            R.string.stool_no_details,
-        )
+        stringResource(R.string.stool_no_details)
     } else {
         parts.joinToString(" · ")
     }
@@ -58,10 +56,10 @@ private fun StoolSummaryPreview() {
     WalkLoggerTheme {
         StoolSummary(
             stool = Stool(
-                passed = true,
-                quantity = StoolQuantity.NORMAL,
-                texture = StoolTexture.FIRM,
-                colour = StoolColour.MEDIUM_BROWN,
+                quantity = StoolQuantity.NORMAL_LARGE,
+                textures = listOf(StoolTexture.FIRM),
+                colours = listOf(StoolColour.MEDIUM_BROWN, StoolColour.DARK_BROWN),
+                specialCases = listOf(StoolSpecialCase.MUCUS),
             ),
             onClick = {},
             modifier = Modifier.padding(AppSpacing.lg),

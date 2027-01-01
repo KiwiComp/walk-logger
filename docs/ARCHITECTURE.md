@@ -53,8 +53,9 @@ com.example.walklogger
 │   │                          sections from rating to notes, FormSection (a card unless card = false, as on walk detail),
 │   │                          BehaviourSection, MedicalSection, AddNameDialog and its AddHandlerDialog /
 │   │                          AddBehaviourIssueDialog / AddMedicalConcernDialog wrappers, RatingScale (rating faces), StoolSection (Yes/No; the
-│   │                          chevron folds the description into StoolSummary and opens it) with StoolDescriptors, StoolColourPicker and
-│   │                          StoolSwatch, StepSlider (stool amount and texture, and OptionalRatingSlider in OptionalRatingsSection), WhenSection,
+│   │                          chevron folds the stools into StoolSummary lines and opens them) with StoolEntries (one StoolDescriptors per
+│   │                          stool, with Remove and Add stool; the timer uses it too), StoolSwatchPicker (colours and special cases) and
+│   │                          StoolSwatch, StepPicker (stool amount and textures), StepSlider (OptionalRatingSlider in OptionalRatingsSection), WhenSection,
 │   │                          Labels);
 │   │                          WeatherSection (the past-walk card) wraps WeatherContent, which the after-walk summary card uses directly; it shows
 │   │                          the fetched weather (WeatherSummary, also used by walk detail) with a
@@ -141,7 +142,7 @@ com.example.walklogger
 │   ├── location/              LocationProvider (fused location, one position or a stream of them for the route; needs precise permission, approximate counts as none;
 │   │                          high accuracy so GPS can answer without Wi-Fi or cell positioning), read through LocationRepository
 │   ├── database/              Room database, DAOs, entities, type converters; walks join behaviour issues and medical
-│   │                          concerns through walk_behaviour_issues / walk_medical_concerns; walk_route_points has
+│   │                          concerns through walk_behaviour_issues / walk_medical_concerns; stool_events has one row per stool; walk_route_points has
 │   │                          one row per recorded position and goes with its walk; the defaults are
 │   │                          seeded on create (SeedCallback) and on the migration that added each table;
 │   │                          seeded defaults carry a `key` that WalkLabels.kt maps to a string resource (user-added

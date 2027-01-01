@@ -10,7 +10,9 @@ import com.example.walklogger.core.model.MedicalConcern
 import com.example.walklogger.core.model.OptionalRating
 import com.example.walklogger.core.model.RoutePoint
 import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.StoolColour
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.Walk
 import com.example.walklogger.core.model.WalkWeather
 import com.example.walklogger.core.model.WeatherCondition
@@ -85,7 +87,7 @@ class WalkDetailViewModelTest {
         equipment = Equipment.COLLAR,
         rating = 5,
         optionalRatings = mapOf(OptionalRating.REACTIVITY to 6),
-        stool = Stool(passed = true, colour = StoolColour.RED_STREAKED),
+        stool = StoolAnswer(listOf(Stool(specialCases = listOf(StoolSpecialCase.BLOOD)))),
         weather = weather,
         behaviourIssues = listOf(issue),
         medicalConcerns = listOf(concern),
@@ -115,7 +117,10 @@ class WalkDetailViewModelTest {
             assertEquals(Equipment.COLLAR, state.equipment)
             assertEquals(5, state.rating)
             assertEquals(mapOf(OptionalRating.REACTIVITY to 6), state.optionalRatings)
-            assertEquals(Stool(passed = true, colour = StoolColour.RED_STREAKED), state.stool)
+            assertEquals(
+                StoolAnswer(listOf(Stool(specialCases = listOf(StoolSpecialCase.BLOOD)))),
+                state.stool,
+            )
             assertEquals(weather, state.weather)
             assertEquals(listOf(issue), state.behaviourIssues)
             assertEquals(listOf(concern), state.medicalConcerns)

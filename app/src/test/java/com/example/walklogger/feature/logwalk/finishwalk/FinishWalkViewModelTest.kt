@@ -8,6 +8,7 @@ import com.example.walklogger.core.model.Dog
 import com.example.walklogger.core.model.Equipment
 import com.example.walklogger.core.model.RoutePoint
 import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.model.Walk
 import com.example.walklogger.core.model.WalkLocation
@@ -289,7 +290,7 @@ class FinishWalkViewModelTest {
             viewModel.setStartTime(LocalTime.of(7, 0))
             viewModel.formActions.setRating(6)
             viewModel.formActions.selectStoolPassed(true)
-            viewModel.formActions.selectStoolTexture(StoolTexture.FIRM)
+            viewModel.formActions.toggleStoolTexture(0, StoolTexture.FIRM)
             viewModel.formActions.toggleBehaviourIssue(BehaviourIssue(2, "Barking"))
             viewModel.formActions.setNotes("  Off-lead in the field  ")
             viewModel.save()
@@ -303,7 +304,10 @@ class FinishWalkViewModelTest {
             assertEquals(walk.endTime, stored.endTime)
             assertEquals(6, stored.rating)
             assertEquals(Equipment.HARNESS, stored.equipment)
-            assertEquals(Stool(passed = true, texture = StoolTexture.FIRM), stored.stool)
+            assertEquals(
+                StoolAnswer(listOf(Stool(textures = listOf(StoolTexture.FIRM)))),
+                stored.stool,
+            )
             assertEquals(listOf(BehaviourIssue(2, "Barking")), stored.behaviourIssues)
             assertEquals("Off-lead in the field", stored.notes)
         }

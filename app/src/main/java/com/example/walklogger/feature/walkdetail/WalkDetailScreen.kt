@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.walklogger.R
 import com.example.walklogger.core.model.OptionalRating
 import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.Walk
 import com.example.walklogger.core.model.WalkWeather
 import com.example.walklogger.core.ui.component.AppConfirmDialog
@@ -71,6 +72,7 @@ import com.example.walklogger.core.ui.theme.WalkLoggerTheme
 import com.example.walklogger.feature.logwalk.component.StoolSwatch
 import com.example.walklogger.feature.logwalk.component.WeatherSummary
 import com.example.walklogger.feature.logwalk.component.labelRes
+import com.example.walklogger.feature.logwalk.component.summaryText
 import com.example.walklogger.feature.walkdetail.component.DetailPlaceholder
 import com.example.walklogger.feature.walkdetail.component.WalkHeroCard
 import com.example.walklogger.feature.walkdetail.preview.WalkDetailPreviewData
@@ -240,34 +242,35 @@ private fun WeatherCard(weather: WalkWeather?) {
 }
 
 @Composable
-private fun StoolCard(stool: Stool?) {
+private fun StoolCard(stool: StoolAnswer?) {
     DetailCard {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.lg),
+        Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
+            Label(stringResource(R.string.log_past_walk_stool))
+            when {
+                stool == null -> DetailPlaceholder(
+                    stringResource(R.string.walk_detail_not_recorded),
+                )
+
+                !stool.passed -> Value(stringResource(R.string.walk_detail_stool_none))
+
+                stool.stools == listOf(Stool()) -> Value(stringResource(R.string.stool_passed_yes))
+
+                else -> stool.stools.forEach { StoolDetail(it) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StoolDetail(stool: Stool) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
+        Value(stool.summaryText())
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.xs),
         ) {
-            if (stool?.passed == true) {
-                stool.colour?.let { StoolSwatch(colour = it, size = StoolSwatchSize) }
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                Label(stringResource(R.string.log_past_walk_stool))
-                when {
-                    stool == null -> DetailPlaceholder(
-                        stringResource(R.string.walk_detail_not_recorded),
-                    )
-
-                    !stool.passed -> Value(stringResource(R.string.walk_detail_stool_none))
-
-                    else -> Value(
-                        listOfNotNull(
-                            stool.quantity?.let { stringResource(it.labelRes) },
-                            stool.texture?.let { stringResource(it.labelRes) },
-                            stool.colour?.let { stringResource(it.labelRes) },
-                        ).ifEmpty { listOf(stringResource(R.string.stool_passed_yes)) }
-                            .joinToString(" · "),
-                    )
-                }
-            }
+            stool.colours.forEach { StoolSwatch(colour = it, size = StoolSwatchSize) }
+            stool.specialCases.forEach { StoolSwatch(specialCase = it, size = StoolSwatchSize) }
         }
     }
 }

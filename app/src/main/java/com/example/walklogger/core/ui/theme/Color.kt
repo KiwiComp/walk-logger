@@ -204,7 +204,7 @@ internal val DarkAppColors = AppColors(
 )
 
 // Stool swatches: unchanged. The redesign uses the same hues.
-// The streaked and specked swatches are drawables (res/drawable/stool_swatch_*) over StoolMediumBrown.
+// The blood, white specks and mucus swatches are drawables (res/drawable/stool_swatch_*) over StoolMediumBrown.
 val StoolLightBrown = Color(0xFFC8A27A)
 val StoolMediumBrown = Color(0xFF8B5A2B)
 val StoolDarkBrown = Color(0xFF4E3221)
@@ -213,3 +213,5 @@ val StoolYellowyBrown = Color(0xFFB8893A)
 val StoolBrightYellow = Color(0xFFE8C547)
 val StoolGrey = Color(0xFFA39E98)
 val StoolGreen = Color(0xFF6B7F3A)
+val StoolMucus = Color(0xFFEEF2E2)
+val StoolMucusHighlight = Color(0xFFFFFFFF)

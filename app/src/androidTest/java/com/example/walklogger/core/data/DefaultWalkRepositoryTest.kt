@@ -12,8 +12,10 @@ import com.example.walklogger.core.model.Equipment
 import com.example.walklogger.core.model.MedicalConcern
 import com.example.walklogger.core.model.OptionalRating
 import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.model.Walk
 import com.example.walklogger.core.model.WalkWeather
@@ -68,11 +70,18 @@ class DefaultWalkRepositoryTest {
         behaviourIssues = listOf(pulling, barking),
         medicalConcerns = listOf(limping, vomit),
         optionalRatings = mapOf(OptionalRating.REACTIVITY to 2, OptionalRating.DISTRACTION to 6),
-        stool = Stool(
-            passed = true,
-            quantity = StoolQuantity.SMALL,
-            texture = StoolTexture.MUSHY,
-            colour = StoolColour.GREEN,
+        stool = StoolAnswer(
+            listOf(
+                Stool(
+                    quantity = StoolQuantity.SMALL,
+                    textures = listOf(StoolTexture.MUSHY),
+                    colours = listOf(StoolColour.GREEN),
+                ),
+                Stool(
+                    textures = listOf(StoolTexture.HARD, StoolTexture.FIRM),
+                    specialCases = listOf(StoolSpecialCase.MUCUS),
+                ),
+            ),
         ),
     )
 
@@ -111,10 +120,10 @@ class DefaultWalkRepositoryTest {
     @Test
     fun logWalk_keepsAnUnansweredAndANoStoolApart() = runBlocking {
         val unanswered = repository.logWalk(pastWalk.copy(stool = null))
-        val no = repository.logWalk(pastWalk.copy(stool = Stool(passed = false)))
+        val no = repository.logWalk(pastWalk.copy(stool = StoolAnswer(emptyList())))
 
         assertNull(repository.observeWalk(unanswered).first()!!.stool)
-        assertEquals(Stool(passed = false), repository.observeWalk(no).first()!!.stool)
+        assertEquals(StoolAnswer(emptyList()), repository.observeWalk(no).first()!!.stool)
     }
 
     @Test
@@ -131,6 +140,16 @@ class DefaultWalkRepositoryTest {
         assertThrows(IllegalArgumentException::class.java) {
             runBlocking { repository.logWalk(pastWalk.copy(endTime = null)) }
         }
+    }
+
+    @Test
+    fun updateWalk_replacesTheStools() = runBlocking {
+        val id = repository.logWalk(pastWalk)
+        val kept = StoolAnswer(pastWalk.stool!!.stools.drop(1))
+
+        repository.updateWalk(pastWalk.copy(id = id, stool = kept))
+
+        assertEquals(kept, repository.observeWalk(id).first()!!.stool)
     }
 
     @Test
@@ -151,7 +170,7 @@ class DefaultWalkRepositoryTest {
         assertEquals(id, active.id)
         assertEquals(now.toEpochMilli(), active.startTime)
 
-        val stool = Stool(passed = true, texture = StoolTexture.SOFT)
+        val stool = StoolAnswer(listOf(Stool(textures = listOf(StoolTexture.SOFT))))
         repository.endWalk(id, notes = "Pulled at the gate", stool = stool)
 
         assertNull(repository.observeActiveWalk().first())
@@ -169,7 +188,14 @@ class DefaultWalkRepositoryTest {
             equipment = Equipment.HARNESS,
         )
         val stool =
-            Stool(passed = true, texture = StoolTexture.SOFT, colour = StoolColour.WHITE_SPECKED)
+            StoolAnswer(
+                listOf(
+                    Stool(
+                        textures = listOf(StoolTexture.SOFT),
+                        specialCases = listOf(StoolSpecialCase.WHITE_SPECKS),
+                    ),
+                ),
+            )
 
         repository.updateStool(id, stool)
         assertEquals(stool, repository.observeWalk(id).first()!!.stool)

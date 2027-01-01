@@ -6,6 +6,7 @@ import com.example.walklogger.core.model.MedicalConcern
 import com.example.walklogger.core.model.OptionalRating
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.StoolTexture
 
 /** The events of the shared walk form; all the UI can reach of [WalkFormEditor]. */
@@ -21,11 +22,13 @@ interface WalkFormActions : WeatherFormActions {
     fun selectStoolPassed(passed: Boolean)
     fun foldStool()
     fun expandStool()
-    fun selectStoolQuantity(value: StoolQuantity)
-    fun selectStoolTexture(value: StoolTexture)
+    fun addStool()
+    fun removeStool(index: Int)
+    fun selectStoolQuantity(index: Int, value: StoolQuantity)
+    fun toggleStoolTexture(index: Int, value: StoolTexture)
 
-    /** A null [value] removes the colour. */
-    fun selectStoolColour(value: StoolColour?)
+    fun toggleStoolColour(index: Int, value: StoolColour)
+    fun toggleStoolSpecialCase(index: Int, value: StoolSpecialCase)
     fun clearStool()
 
     fun selectEquipment(value: Equipment)

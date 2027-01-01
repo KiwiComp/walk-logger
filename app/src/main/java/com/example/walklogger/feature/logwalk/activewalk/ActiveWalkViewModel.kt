@@ -11,6 +11,7 @@ import com.example.walklogger.core.data.WalkRepository
 import com.example.walklogger.core.data.WalkTracker
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.model.Walk
 import com.example.walklogger.core.model.startLocalTime
@@ -135,11 +136,20 @@ class ActiveWalkViewModel @AssistedInject constructor(
 
     fun expandStool() = editor.expandStool()
 
-    fun selectStoolQuantity(value: StoolQuantity) = editor.selectStoolQuantity(value)
+    fun addStool() = editor.addStool()
 
-    fun selectStoolTexture(value: StoolTexture) = editor.selectStoolTexture(value)
+    fun removeStool(index: Int) = editor.removeStool(index)
 
-    fun selectStoolColour(value: StoolColour?) = editor.selectStoolColour(value)
+    fun selectStoolQuantity(index: Int, value: StoolQuantity) =
+        editor.selectStoolQuantity(index, value)
+
+    fun toggleStoolTexture(index: Int, value: StoolTexture) =
+        editor.toggleStoolTexture(index, value)
+
+    fun toggleStoolColour(index: Int, value: StoolColour) = editor.toggleStoolColour(index, value)
+
+    fun toggleStoolSpecialCase(index: Int, value: StoolSpecialCase) =
+        editor.toggleStoolSpecialCase(index, value)
 
     /** Stores the end time; the after-walk form then opens for the finished walk. */
     fun endWalk() {

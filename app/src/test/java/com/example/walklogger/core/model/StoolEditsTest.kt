@@ -6,48 +6,44 @@ import org.junit.Test
 
 class StoolEditsTest {
 
-    private val described =
-        Stool(
-            passed = true,
-            quantity = StoolQuantity.LARGE,
-            texture = StoolTexture.SOFT,
-            colour = StoolColour.GREY,
-        )
+    private val no = StoolAnswer(emptyList())
+    private val firm = Stool(textures = listOf(StoolTexture.FIRM))
+    private val soft = Stool(textures = listOf(StoolTexture.SOFT))
 
     @Test
-    fun `yes starts an empty description`() {
-        assertEquals(Stool(passed = true), null.withPassed(true))
-        assertEquals(Stool(passed = true), Stool(passed = false).withPassed(true))
+    fun `yes starts with one undescribed stool`() {
+        assertEquals(StoolAnswer(listOf(Stool())), null.withPassed(true))
+        assertEquals(StoolAnswer(listOf(Stool())), no.withPassed(true))
     }
 
     @Test
-    fun `yes again keeps the description`() {
-        assertEquals(described, described.withPassed(true))
+    fun `yes again keeps the stools and no drops them`() {
+        val answer = StoolAnswer(listOf(firm, soft))
+        assertEquals(answer, answer.withPassed(true))
+        assertEquals(no, answer.withPassed(false))
     }
 
     @Test
-    fun `no drops the description`() {
-        assertEquals(Stool(passed = false), described.withPassed(false))
-        assertEquals(Stool(passed = false), null.withPassed(false))
-    }
-
-    @Test
-    fun `description rows apply after yes`() {
-        val stool = Stool(passed = true)
-            .withQuantity(StoolQuantity.SMALL)
-            .withTexture(StoolTexture.FIRM)
-            .withColour(StoolColour.DARK_BROWN)
+    fun `an edit only changes the stool at its index`() {
+        val answer = StoolAnswer(listOf(firm)).addStool()
+            .updateStoolAt(1) { it.copy(quantity = StoolQuantity.SMALL_NORMAL) }
         assertEquals(
-            Stool(true, StoolQuantity.SMALL, StoolTexture.FIRM, StoolColour.DARK_BROWN),
-            stool,
+            StoolAnswer(listOf(firm, Stool(quantity = StoolQuantity.SMALL_NORMAL))),
+            answer,
         )
-        assertEquals(Stool(true, StoolQuantity.SMALL, StoolTexture.FIRM), stool.withColour(null))
     }
 
     @Test
-    fun `description rows are ignored before yes`() {
-        assertNull(null.withQuantity(StoolQuantity.SMALL))
-        assertNull(null.withTexture(StoolTexture.FIRM))
-        assertEquals(Stool(passed = false), Stool(passed = false).withColour(StoolColour.GREY))
+    fun `removing the last stool leaves the question unanswered`() {
+        val one = StoolAnswer(listOf(firm, soft)).removeStool(0)
+        assertEquals(StoolAnswer(listOf(soft)), one)
+        assertNull(one?.removeStool(0))
+    }
+
+    @Test
+    fun `toggling adds in a fixed order and removes again`() {
+        val both = soft.toggleTexture(StoolTexture.FIRM)
+        assertEquals(listOf(StoolTexture.FIRM, StoolTexture.SOFT), both.textures)
+        assertEquals(soft, both.toggleTexture(StoolTexture.FIRM))
     }
 }
