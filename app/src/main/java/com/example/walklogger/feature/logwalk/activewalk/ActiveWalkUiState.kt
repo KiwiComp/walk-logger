@@ -2,7 +2,7 @@ package com.example.walklogger.feature.logwalk.activewalk
 
 import androidx.annotation.StringRes
 import com.example.walklogger.core.model.Equipment
-import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import java.time.Duration
 import java.time.LocalTime
 
@@ -16,7 +16,7 @@ data class ActiveWalkUiState(
     val elapsed: Duration = Duration.ZERO,
     val note: String = "",
     /** Null until the stool switch is turned on; No is only answered in the after-walk form. */
-    val stool: Stool? = null,
+    val stool: StoolAnswer? = null,
     /** True while the description rows are shown; false folds them into a summary line. */
     val isStoolExpanded: Boolean = false,
     val isEnding: Boolean = false,

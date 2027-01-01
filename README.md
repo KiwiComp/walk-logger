@@ -27,7 +27,8 @@ are summed up as patterns over time.
     length (without a filter).
   - The most common behaviours with their share of the walks, and the health concerns; each opens the walks
     it was noted on.
-  - Stool as times per day (without a filter) and by texture.
+  - Stool as times per day (without a filter) and by texture; a walk can have several stools, each with its own
+    amount, textures, colours and special cases (blood, white specks, mucus).
   - Filter on rating, equipment, time of day, handler, weather, behaviour, health and unusual stool colour to
     compare the matching walks with all walks in the period.
 - **Walk detail**: read-only view of a logged walk with its route map, with edit and delete.

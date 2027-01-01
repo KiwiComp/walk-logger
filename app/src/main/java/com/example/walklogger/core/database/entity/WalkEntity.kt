@@ -4,9 +4,6 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.example.walklogger.core.model.Equipment
-import com.example.walklogger.core.model.StoolColour
-import com.example.walklogger.core.model.StoolQuantity
-import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.model.WeatherCondition
 
 @Entity(tableName = "walks")
@@ -32,9 +29,6 @@ data class WalkEntity(
     val responsiveness: Int? = null,
     val engagement: Int? = null,
     val distraction: Int? = null,
-    /** Null until answered; the other stool columns are only set when this is true. */
+    /** Null until answered; the stools are kept in stool_events. */
     val stoolPassed: Boolean? = null,
-    val stoolQuantity: StoolQuantity? = null,
-    val stoolTexture: StoolTexture? = null,
-    val stoolColour: StoolColour? = null,
 )

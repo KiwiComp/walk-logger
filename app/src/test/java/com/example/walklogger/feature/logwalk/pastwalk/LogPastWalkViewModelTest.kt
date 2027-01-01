@@ -8,6 +8,7 @@ import com.example.walklogger.core.model.Equipment
 import com.example.walklogger.core.model.MedicalConcern
 import com.example.walklogger.core.model.OptionalRating
 import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
 import com.example.walklogger.core.model.Walk
@@ -236,7 +237,7 @@ class LogPastWalkViewModelTest {
             walk.weather,
         )
         assertEquals(mapOf(OptionalRating.ENERGY_LEVEL to 6), walk.optionalRatings)
-        assertEquals(Stool(passed = false), walk.stool)
+        assertEquals(StoolAnswer(emptyList()), walk.stool)
         assertEquals(listOf(BehaviourIssue(2, "Barking")), walk.behaviourIssues)
         assertEquals(listOf(MedicalConcern(2, "Vomit")), walk.medicalConcerns)
         assertEquals("Pulled at the gate", walk.notes)
@@ -275,10 +276,13 @@ class LogPastWalkViewModelTest {
             behaviourIssues = listOf(BehaviourIssue(1, "Pulling")),
             medicalConcerns = listOf(MedicalConcern(1, "Limping")),
             optionalRatings = mapOf(OptionalRating.RESPONSIVENESS to 4),
-            stool = Stool(
-                passed = true,
-                quantity = StoolQuantity.NORMAL,
-                colour = StoolColour.DARK_BROWN,
+            stool = StoolAnswer(
+                listOf(
+                    Stool(
+                        quantity = StoolQuantity.NORMAL,
+                        colours = listOf(StoolColour.DARK_BROWN),
+                    ),
+                ),
             ),
         )
         walkRepository.addWalks(walk)

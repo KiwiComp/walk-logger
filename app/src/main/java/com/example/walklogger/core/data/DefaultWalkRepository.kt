@@ -7,7 +7,7 @@ import com.example.walklogger.core.common.toLocalDateTime
 import com.example.walklogger.core.database.WalkDao
 import com.example.walklogger.core.database.entity.WalkEntity
 import com.example.walklogger.core.model.Equipment
-import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.Walk
 import java.time.Clock
 import javax.inject.Inject
@@ -59,6 +59,7 @@ class DefaultWalkRepository @Inject constructor(
                     it.id
                 },
                 walk.medicalConcerns.map { it.id },
+                walk.toStoolEvents(),
             )
         }
     }
@@ -74,6 +75,7 @@ class DefaultWalkRepository @Inject constructor(
                     it.id
                 },
                 walk.medicalConcerns.map { it.id },
+                walk.toStoolEvents(),
                 routeShiftMillis =
                     storedStart?.let { dayShiftMillis(it, newDate, clock.zone) } ?: 0L,
             )
@@ -84,19 +86,18 @@ class DefaultWalkRepository @Inject constructor(
         walkDao.updateNotes(walkId, notes)
     }
 
-    override suspend fun updateStool(walkId: Long, stool: Stool?) = withContext(ioDispatcher) {
-        walkDao.updateStool(walkId, stool?.passed, stool?.quantity, stool?.texture, stool?.colour)
-    }
+    override suspend fun updateStool(walkId: Long, stool: StoolAnswer?) =
+        withContext(ioDispatcher) {
+            walkDao.replaceStool(walkId, stool?.passed, stool?.stools.orEmpty().toEntities(walkId))
+        }
 
-    override suspend fun endWalk(walkId: Long, notes: String, stool: Stool?) =
+    override suspend fun endWalk(walkId: Long, notes: String, stool: StoolAnswer?) =
         withContext(ioDispatcher) {
             walkDao.endWalk(
                 id = walkId,
                 notes = notes,
                 passed = stool?.passed,
-                quantity = stool?.quantity,
-                texture = stool?.texture,
-                colour = stool?.colour,
+                stools = stool?.stools.orEmpty().toEntities(walkId),
                 endTime = clock.millis(),
             )
         }

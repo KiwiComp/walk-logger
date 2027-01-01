@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import com.example.walklogger.R
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.TemperatureBand
 import com.example.walklogger.core.model.WeatherCondition
 import com.example.walklogger.feature.logwalk.SaveBlocker
@@ -73,8 +74,24 @@ internal val TemperatureBand.labelRes: Int
 internal val StoolQuantity.labelRes: Int
     @StringRes get() = when (this) {
         StoolQuantity.SMALL -> R.string.stool_quantity_small
+        StoolQuantity.SMALL_NORMAL -> R.string.stool_quantity_small_normal
         StoolQuantity.NORMAL -> R.string.stool_quantity_normal
+        StoolQuantity.NORMAL_LARGE -> R.string.stool_quantity_normal_large
         StoolQuantity.LARGE -> R.string.stool_quantity_large
+    }
+
+/** Null for the stops without a name; the slider shows only a tick for those. */
+internal val StoolQuantity.sliderLabelRes: Int?
+    @StringRes get() = when (this) {
+        StoolQuantity.SMALL_NORMAL, StoolQuantity.NORMAL_LARGE -> null
+        else -> labelRes
+    }
+
+internal val StoolQuantity.sliderDescriptionRes: Int?
+    @StringRes get() = when (this) {
+        StoolQuantity.SMALL_NORMAL -> R.string.stool_quantity_between_small_normal
+        StoolQuantity.NORMAL_LARGE -> R.string.stool_quantity_between_normal_large
+        else -> null
     }
 
 internal val StoolColour.labelRes: Int
@@ -87,8 +104,13 @@ internal val StoolColour.labelRes: Int
         StoolColour.BRIGHT_YELLOW -> R.string.stool_colour_bright_yellow
         StoolColour.GREY -> R.string.stool_colour_grey
         StoolColour.GREEN -> R.string.stool_colour_green
-        StoolColour.RED_STREAKED -> R.string.stool_colour_red_streaked
-        StoolColour.WHITE_SPECKED -> R.string.stool_colour_white_specked
+    }
+
+internal val StoolSpecialCase.labelRes: Int
+    @StringRes get() = when (this) {
+        StoolSpecialCase.BLOOD -> R.string.stool_special_blood
+        StoolSpecialCase.WHITE_SPECKS -> R.string.stool_special_white_specks
+        StoolSpecialCase.MUCUS -> R.string.stool_special_mucus
     }
 
 internal val SaveBlocker.messageRes: Int

@@ -6,8 +6,10 @@ import com.example.walklogger.core.model.Coordinates
 import com.example.walklogger.core.model.Dog
 import com.example.walklogger.core.model.Equipment
 import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.model.Walk
 import com.example.walklogger.core.model.WalkLocation
@@ -186,9 +188,12 @@ class ActiveWalkViewModelTest {
                 assertFalse(off.isStoolExpanded)
                 viewModel.setStoolPassed(true)
                 val on = expectMostRecentItem()
-                assertEquals(Stool(passed = true), on.stool)
+                assertEquals(StoolAnswer(listOf(Stool())), on.stool)
                 assertTrue(on.isStoolExpanded)
-                assertEquals(Stool(passed = true), walkRepository.observeWalk(1).first()!!.stool)
+                assertEquals(
+                    StoolAnswer(listOf(Stool())),
+                    walkRepository.observeWalk(1).first()!!.stool,
+                )
             }
         }
 
@@ -197,15 +202,18 @@ class ActiveWalkViewModelTest {
         walkRepository.addWalks(walk)
         viewModel.uiState.test {
             viewModel.setStoolPassed(true)
-            viewModel.selectStoolQuantity(StoolQuantity.LARGE)
-            viewModel.selectStoolTexture(StoolTexture.SOFT)
-            viewModel.selectStoolColour(StoolColour.WHITE_SPECKED)
+            viewModel.selectStoolQuantity(0, StoolQuantity.LARGE)
+            viewModel.toggleStoolTexture(0, StoolTexture.SOFT)
+            viewModel.toggleStoolSpecialCase(0, StoolSpecialCase.WHITE_SPECKS)
             val expected =
-                Stool(
-                    passed = true,
-                    quantity = StoolQuantity.LARGE,
-                    texture = StoolTexture.SOFT,
-                    colour = StoolColour.WHITE_SPECKED,
+                StoolAnswer(
+                    listOf(
+                        Stool(
+                            quantity = StoolQuantity.LARGE,
+                            textures = listOf(StoolTexture.SOFT),
+                            specialCases = listOf(StoolSpecialCase.WHITE_SPECKS),
+                        ),
+                    ),
                 )
             assertEquals(expected, expectMostRecentItem().stool)
             assertEquals(expected, walkRepository.observeWalk(1).first()!!.stool)
@@ -216,7 +224,7 @@ class ActiveWalkViewModelTest {
     fun `stool description only applies once the switch is on`() = runTest {
         walkRepository.addWalks(walk)
         viewModel.uiState.test {
-            viewModel.selectStoolTexture(StoolTexture.SOFT)
+            viewModel.toggleStoolTexture(0, StoolTexture.SOFT)
             assertNull(expectMostRecentItem().stool)
             assertNull(walkRepository.observeWalk(1).first()!!.stool)
         }
@@ -224,24 +232,26 @@ class ActiveWalkViewModelTest {
 
     @Test
     fun `turning the stool switch off stores null, dropping the description`() = runTest {
-        walkRepository.addWalks(walk.copy(stool = Stool(passed = true, colour = StoolColour.GREEN)))
+        walkRepository.addWalks(
+            walk.copy(stool = StoolAnswer(listOf(Stool(colours = listOf(StoolColour.GREEN))))),
+        )
         viewModel.uiState.test {
             expectMostRecentItem()
             viewModel.setStoolPassed(false)
             assertNull(expectMostRecentItem().stool)
             assertNull(walkRepository.observeWalk(1).first()!!.stool)
             viewModel.setStoolPassed(true)
-            assertEquals(Stool(passed = true), expectMostRecentItem().stool)
+            assertEquals(StoolAnswer(listOf(Stool())), expectMostRecentItem().stool)
         }
     }
 
     @Test
     fun `done folds the description without changing the answer, and it opens again`() = runTest {
-        val stool = Stool(passed = true, quantity = StoolQuantity.NORMAL)
+        val stool = StoolAnswer(listOf(Stool(quantity = StoolQuantity.NORMAL)))
         walkRepository.addWalks(walk)
         viewModel.uiState.test {
             viewModel.setStoolPassed(true)
-            viewModel.selectStoolQuantity(StoolQuantity.NORMAL)
+            viewModel.selectStoolQuantity(0, StoolQuantity.NORMAL)
             viewModel.foldStool()
             val folded = expectMostRecentItem()
             assertFalse(folded.isStoolExpanded)
@@ -254,7 +264,7 @@ class ActiveWalkViewModelTest {
 
     @Test
     fun `a stored stool shows folded`() = runTest {
-        val stool = Stool(passed = true, colour = StoolColour.GREEN)
+        val stool = StoolAnswer(listOf(Stool(colours = listOf(StoolColour.GREEN))))
         walkRepository.addWalks(walk.copy(stool = stool))
         viewModel.uiState.test {
             val state = expectMostRecentItem()
@@ -270,7 +280,10 @@ class ActiveWalkViewModelTest {
             viewModel.setStoolPassed(true)
             viewModel.endWalk()
             assertTrue(expectMostRecentItem().isEnded)
-            assertEquals(Stool(passed = true), walkRepository.observeWalk(1).first()!!.stool)
+            assertEquals(
+                StoolAnswer(listOf(Stool())),
+                walkRepository.observeWalk(1).first()!!.stool,
+            )
         }
     }
 

@@ -4,7 +4,7 @@ import com.example.walklogger.core.model.BehaviourIssue
 import com.example.walklogger.core.model.Equipment
 import com.example.walklogger.core.model.MedicalConcern
 import com.example.walklogger.core.model.OptionalRating
-import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 
 /** The fields the after-walk and past-walk forms share; each screen's UiState carries one. */
 data class WalkFormState(
@@ -13,7 +13,7 @@ data class WalkFormState(
     /** True while the optional rating scales are shown; opens by itself when a stored walk has any. */
     val isOptionalRatingsExpanded: Boolean = false,
     /** Null until the handler answers Yes or No. */
-    val stool: Stool? = null,
+    val stool: StoolAnswer? = null,
     /** True while the description rows are shown; false folds them into a summary line. A stored answer starts folded. */
     val isStoolExpanded: Boolean = false,
     val equipment: Equipment = Equipment.COLLAR,

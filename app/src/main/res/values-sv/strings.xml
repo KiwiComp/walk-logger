@@ -291,6 +291,10 @@
     <string name="stool_quantity_small">Liten</string>
     <string name="stool_quantity_normal">Normal</string>
     <string name="stool_quantity_large">Stor</string>
+    <string name="stool_quantity_small_normal">Liten/Normal</string>
+    <string name="stool_quantity_normal_large">Normal/Stor</string>
+    <string name="stool_quantity_between_small_normal">Mellan liten och normal</string>
+    <string name="stool_quantity_between_normal_large">Mellan normal och stor</string>
     <string name="stool_texture_hard">Hård</string>
     <string name="stool_texture_firm">Fast</string>
     <string name="stool_texture_soft">Mjuk</string>
@@ -304,8 +308,13 @@
     <string name="stool_colour_bright_yellow">Klargul</string>
     <string name="stool_colour_grey">Grå</string>
     <string name="stool_colour_green">Grön</string>
-    <string name="stool_colour_red_streaked">Rödstrimmig</string>
-    <string name="stool_colour_white_specked">Vitprickig</string>
+    <string name="stool_special_cases">Specialfall</string>
+    <string name="stool_entry_title">Avföring %1$d</string>
+    <string name="stool_add">Lägg till avföring</string>
+    <string name="stool_remove">Ta bort</string>
+    <string name="stool_special_blood">Blod</string>
+    <string name="stool_special_white_specks">Vita prickar</string>
+    <string name="stool_special_mucus">Slem</string>
     <string name="stool_done">Klar</string>
     <string name="stool_edit">Redigera</string>
     <string name="stool_no_details">Inga detaljer</string>

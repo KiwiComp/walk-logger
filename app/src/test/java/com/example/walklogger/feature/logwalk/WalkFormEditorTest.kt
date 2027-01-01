@@ -6,6 +6,7 @@ import com.example.walklogger.core.model.Equipment
 import com.example.walklogger.core.model.MedicalConcern
 import com.example.walklogger.core.model.OptionalRating
 import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
 import com.example.walklogger.core.model.StoolTexture
@@ -132,21 +133,28 @@ class WalkFormEditorTest {
 
     @Test
     fun `stool description only applies after yes, and no drops it`() = runEditorTest { editor ->
-        editor.selectStoolQuantity(StoolQuantity.SMALL)
+        editor.selectStoolQuantity(0, StoolQuantity.SMALL)
         assertNull(editor.state.value.stool)
         editor.selectStoolPassed(true)
-        editor.selectStoolQuantity(StoolQuantity.LARGE)
-        editor.selectStoolTexture(StoolTexture.SOFT)
-        editor.selectStoolColour(StoolColour.GREY)
+        editor.selectStoolQuantity(0, StoolQuantity.LARGE)
+        editor.toggleStoolTexture(0, StoolTexture.SOFT)
+        editor.toggleStoolColour(0, StoolColour.GREY)
         assertEquals(
-            Stool(true, StoolQuantity.LARGE, StoolTexture.SOFT, StoolColour.GREY),
+            StoolAnswer(
+                listOf(
+                    Stool(StoolQuantity.LARGE, listOf(StoolTexture.SOFT), listOf(StoolColour.GREY)),
+                ),
+            ),
             editor.state.value.stool,
         )
-        editor.selectStoolColour(null)
+        editor.toggleStoolColour(0, StoolColour.GREY)
         editor.selectStoolPassed(true)
-        assertEquals(Stool(true, StoolQuantity.LARGE, StoolTexture.SOFT), editor.state.value.stool)
+        assertEquals(
+            StoolAnswer(listOf(Stool(StoolQuantity.LARGE, listOf(StoolTexture.SOFT)))),
+            editor.state.value.stool,
+        )
         editor.selectStoolPassed(false)
-        assertEquals(Stool(passed = false), editor.state.value.stool)
+        assertEquals(StoolAnswer(emptyList()), editor.state.value.stool)
         editor.clearStool()
         assertNull(editor.state.value.stool)
     }
@@ -156,11 +164,11 @@ class WalkFormEditorTest {
         runEditorTest { editor ->
             editor.selectStoolPassed(true)
             assertTrue(editor.state.value.isStoolExpanded)
-            editor.selectStoolQuantity(StoolQuantity.NORMAL)
+            editor.selectStoolQuantity(0, StoolQuantity.NORMAL)
             editor.foldStool()
             assertFalse(editor.state.value.isStoolExpanded)
             assertEquals(
-                Stool(passed = true, quantity = StoolQuantity.NORMAL),
+                StoolAnswer(listOf(Stool(quantity = StoolQuantity.NORMAL))),
                 editor.state.value.stool,
             )
             editor.selectStoolPassed(true)
@@ -213,10 +221,13 @@ class WalkFormEditorTest {
     fun `prefill copies the walk and opens the sections that have content, with the stool folded`() =
         runEditorTest { editor ->
             val stool =
-                Stool(
-                    passed = true,
-                    quantity = StoolQuantity.NORMAL,
-                    colour = StoolColour.DARK_BROWN,
+                StoolAnswer(
+                    listOf(
+                        Stool(
+                            quantity = StoolQuantity.NORMAL,
+                            colours = listOf(StoolColour.DARK_BROWN),
+                        ),
+                    ),
                 )
             editor.prefillFrom(
                 walk.copy(
@@ -274,7 +285,7 @@ class WalkFormEditorTest {
             editor.setRating(6)
             editor.setOptionalRating(OptionalRating.ENERGY_LEVEL, 2)
             editor.selectStoolPassed(true)
-            editor.selectStoolTexture(StoolTexture.FIRM)
+            editor.toggleStoolTexture(0, StoolTexture.FIRM)
             editor.selectEquipment(Equipment.HARNESS)
             editor.onTimesChanged(start, end, autoFetch = true)
             editor.selectCondition(WeatherCondition.CLOUDY)
@@ -288,7 +299,7 @@ class WalkFormEditorTest {
                     equipment = Equipment.HARNESS,
                     rating = 6,
                     optionalRatings = mapOf(OptionalRating.ENERGY_LEVEL to 2),
-                    stool = Stool(passed = true, texture = StoolTexture.FIRM),
+                    stool = StoolAnswer(listOf(Stool(textures = listOf(StoolTexture.FIRM)))),
                     weather = fetched.copy(condition = WeatherCondition.CLOUDY),
                     behaviourIssues = listOf(BehaviourIssue(2, "Barking")),
                     medicalConcerns = listOf(MedicalConcern(1, "Limping")),

@@ -4,6 +4,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -272,6 +273,72 @@ class WalkLoggerDatabaseMigrationTest {
             assertTrue(cursor.moveToFirst())
             assertEquals(1L, cursor.getLong(0))
             assertEquals(150L, cursor.getLong(1))
+        }
+    }
+
+    @Test
+    fun migrate12To13_makesStoolTexturesAndColoursListsAndMovesSpecialCases() {
+        helper.createDatabase(DB_NAME, 12).use { db ->
+            db.execSQL(
+                "INSERT INTO walks (id, startTime, stoolPassed, stoolTexture, stoolColour) " +
+                    "VALUES " +
+                    "(1, 100, 1, 'FIRM', 'MEDIUM_BROWN'), " +
+                    "(2, 200, 1, 'SOFT', 'RED_STREAKED'), " +
+                    "(3, 300, 1, NULL, 'WHITE_SPECKED')",
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 13, true)
+
+        db.query(
+            "SELECT stoolTextures, stoolColours, stoolSpecialCases FROM walks ORDER BY id",
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("FIRM", cursor.getString(0))
+            assertEquals("MEDIUM_BROWN", cursor.getString(1))
+            assertTrue(cursor.isNull(2))
+            assertTrue(cursor.moveToNext())
+            assertEquals("SOFT", cursor.getString(0))
+            assertEquals("", cursor.getString(1))
+            assertEquals("BLOOD", cursor.getString(2))
+            assertTrue(cursor.moveToNext())
+            assertTrue(cursor.isNull(0))
+            assertEquals("", cursor.getString(1))
+            assertEquals("WHITE_SPECKS", cursor.getString(2))
+        }
+    }
+
+    @Test
+    fun migrate13To15_movesEachStoolToItsOwnRowAndKeepsWalks() {
+        helper.createDatabase(DB_NAME, 13).use { db ->
+            db.execSQL(
+                "INSERT INTO walks (id, startTime, stoolPassed, stoolQuantity, stoolTextures, " +
+                    "stoolColours, stoolSpecialCases) VALUES " +
+                    "(1, 100, 1, 'LARGE', 'FIRM,SOFT', 'GREEN', 'BLOOD'), " +
+                    "(2, 200, 1, NULL, NULL, NULL, NULL), " +
+                    "(3, 300, 0, NULL, NULL, NULL, NULL), " +
+                    "(4, 400, NULL, NULL, NULL, NULL, NULL)",
+            )
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 15, true)
+
+        db.query("SELECT COUNT(*) FROM walks").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals(4, cursor.getInt(0))
+        }
+        db.query(
+            "SELECT walkId, quantity, textures, colours, specialCases FROM stool_events ORDER BY walkId",
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals(
+                listOf("1", "LARGE", "FIRM,SOFT", "GREEN", "BLOOD"),
+                (0..4).map(cursor::getString),
+            )
+            assertTrue(cursor.moveToNext())
+            assertEquals(2L, cursor.getLong(0))
+            (1..4).forEach { assertTrue(cursor.isNull(it)) }
+            assertFalse(cursor.moveToNext())
         }
     }
 

@@ -5,12 +5,13 @@ import androidx.room.Junction
 import androidx.room.Relation
 import com.example.walklogger.core.database.entity.BehaviourIssueEntity
 import com.example.walklogger.core.database.entity.MedicalConcernEntity
+import com.example.walklogger.core.database.entity.StoolEventEntity
 import com.example.walklogger.core.database.entity.WalkBehaviourIssueEntity
 import com.example.walklogger.core.database.entity.WalkEntity
 import com.example.walklogger.core.database.entity.WalkMedicalConcernEntity
 
-/** A walk row together with the issues and concerns ticked on it. */
-data class WalkWithBehaviourIssuesAndMedicalConcerns(
+/** A walk row together with the issues, concerns and stools recorded on it. */
+data class WalkWithDetails(
     @Embedded val walk: WalkEntity,
     @Relation(
         parentColumn = "id",
@@ -32,4 +33,6 @@ data class WalkWithBehaviourIssuesAndMedicalConcerns(
         ),
     )
     val medicalConcerns: List<MedicalConcernEntity>,
+    @Relation(parentColumn = "id", entityColumn = "walkId")
+    val stools: List<StoolEventEntity>,
 )

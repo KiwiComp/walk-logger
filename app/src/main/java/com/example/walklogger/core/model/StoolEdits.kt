@@ -1,25 +1,28 @@
 package com.example.walklogger.core.model
 
-/** Yes keeps a description already given; No drops it. */
-fun Stool?.withPassed(passed: Boolean): Stool = if (passed) {
-    this?.takeIf(Stool::passed)
-        ?: Stool(passed = true)
-} else {
-    Stool(passed = false)
+/** Yes keeps the stools already given, or starts with an undescribed one; No drops them. */
+fun StoolAnswer?.withPassed(passed: Boolean): StoolAnswer = when {
+    !passed -> StoolAnswer(emptyList())
+    this?.passed == true -> this
+    else -> StoolAnswer(listOf(Stool()))
 }
 
-fun Stool?.withQuantity(value: StoolQuantity): Stool? = describe { copy(quantity = value) }
+fun StoolAnswer.addStool(): StoolAnswer = copy(stools = stools + Stool())
 
-fun Stool?.withTexture(value: StoolTexture): Stool? = describe { copy(texture = value) }
+/** Removing the last stool leaves the question unanswered, since an empty answer would mean No. */
+fun StoolAnswer.removeStool(index: Int): StoolAnswer? =
+    copy(stools = stools.filterIndexed { i, _ -> i != index }).takeIf(StoolAnswer::passed)
 
-/** A null [value] removes the colour. */
-fun Stool?.withColour(value: StoolColour?): Stool? = describe { copy(colour = value) }
+fun StoolAnswer.updateStoolAt(index: Int, edit: (Stool) -> Stool): StoolAnswer =
+    copy(stools = stools.mapIndexed { i, stool -> if (i == index) edit(stool) else stool })
 
-/** The description only applies once Yes has been picked; anything else is returned unchanged. */
-private inline fun Stool?.describe(edit: Stool.() -> Stool): Stool? = if (this?.passed ==
-    true
-) {
-    edit()
-} else {
-    this
-}
+fun Stool.toggleTexture(value: StoolTexture): Stool = copy(textures = textures.toggle(value))
+
+fun Stool.toggleColour(value: StoolColour): Stool = copy(colours = colours.toggle(value))
+
+fun Stool.toggleSpecialCase(value: StoolSpecialCase): Stool =
+    copy(specialCases = specialCases.toggle(value))
+
+/** Kept in enum order, so the same selection always compares equal. */
+private fun <T : Comparable<T>> List<T>.toggle(value: T): List<T> =
+    (if (value in this) this - value else this + value).sorted()

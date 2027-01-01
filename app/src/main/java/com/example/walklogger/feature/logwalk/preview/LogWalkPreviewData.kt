@@ -6,8 +6,10 @@ import com.example.walklogger.core.model.MedicalConcern
 import com.example.walklogger.core.model.OptionalRating
 import com.example.walklogger.core.model.Place
 import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.model.WalkWeather
 import com.example.walklogger.core.model.WeatherCondition
@@ -88,7 +90,11 @@ internal object LogWalkPreviewData {
         startTime = LocalTime.of(7, 5),
         elapsed = Duration.ofMinutes(34).plusSeconds(12),
         note = "Barked at the bin lorry",
-        stool = Stool(passed = true, quantity = StoolQuantity.NORMAL, texture = StoolTexture.FIRM),
+        stool = StoolAnswer(
+            stools = listOf(
+                Stool(quantity = StoolQuantity.NORMAL, textures = listOf(StoolTexture.FIRM)),
+            ),
+        ),
         isStoolExpanded = true,
     )
 
@@ -105,11 +111,14 @@ internal object LogWalkPreviewData {
         selectedHandlers = setOf("Kim"),
         form = WalkFormState(
             rating = 6,
-            stool = Stool(
-                passed = true,
-                quantity = StoolQuantity.NORMAL,
-                texture = StoolTexture.FIRM,
-                colour = StoolColour.MEDIUM_BROWN,
+            stool = StoolAnswer(
+                stools = listOf(
+                    Stool(
+                        quantity = StoolQuantity.NORMAL,
+                        textures = listOf(StoolTexture.FIRM),
+                        colours = listOf(StoolColour.MEDIUM_BROWN),
+                    ),
+                ),
             ),
             equipment = Equipment.HARNESS,
             weather = WeatherFormState(
@@ -144,9 +153,12 @@ internal object LogWalkPreviewData {
         override fun selectStoolPassed(passed: Boolean) = Unit
         override fun foldStool() = Unit
         override fun expandStool() = Unit
-        override fun selectStoolQuantity(value: StoolQuantity) = Unit
-        override fun selectStoolTexture(value: StoolTexture) = Unit
-        override fun selectStoolColour(value: StoolColour?) = Unit
+        override fun addStool() = Unit
+        override fun removeStool(index: Int) = Unit
+        override fun selectStoolQuantity(index: Int, value: StoolQuantity) = Unit
+        override fun toggleStoolTexture(index: Int, value: StoolTexture) = Unit
+        override fun toggleStoolColour(index: Int, value: StoolColour) = Unit
+        override fun toggleStoolSpecialCase(index: Int, value: StoolSpecialCase) = Unit
         override fun clearStool() = Unit
         override fun selectEquipment(value: Equipment) = Unit
         override fun setTemperature(text: String) = Unit

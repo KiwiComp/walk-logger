@@ -13,40 +13,61 @@ import com.example.walklogger.R
 import com.example.walklogger.core.model.Stool
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.StoolTexture
 import com.example.walklogger.core.ui.component.labelRes
 import com.example.walklogger.core.ui.theme.AppSpacing
 import com.example.walklogger.core.ui.theme.AppTheme
 import com.example.walklogger.core.ui.theme.WalkLoggerTheme
 
-/** Amount, texture and colour rows describing a passed [stool]. */
+/** Amount, texture, colour and special case rows describing one [stool]. */
 @Composable
 internal fun StoolDescriptors(
     stool: Stool?,
     onQuantitySelect: (StoolQuantity) -> Unit,
-    onTextureSelect: (StoolTexture) -> Unit,
-    onColourSelect: (StoolColour?) -> Unit,
+    onTextureToggle: (StoolTexture) -> Unit,
+    onColourToggle: (StoolColour) -> Unit,
+    onSpecialCaseToggle: (StoolSpecialCase) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
         DescriptorRow(label = stringResource(R.string.stool_quantity)) {
-            StepSlider(
+            StepPicker(
                 options = StoolQuantity.entries,
-                selected = stool?.quantity,
-                onSelect = onQuantitySelect,
-                label = { stringResource(it.labelRes) },
+                isSelected = { it == stool?.quantity },
+                onClick = onQuantitySelect,
+                label = { it.sliderLabelRes?.let { res -> stringResource(res) } },
+                description = { stringResource(it.sliderDescriptionRes ?: it.labelRes) },
+                singleChoice = true,
             )
         }
         DescriptorRow(label = stringResource(R.string.stool_texture)) {
-            StepSlider(
+            StepPicker(
                 options = StoolTexture.entries,
-                selected = stool?.texture,
-                onSelect = onTextureSelect,
+                isSelected = { it in stool?.textures.orEmpty() },
+                onClick = onTextureToggle,
                 label = { stringResource(it.labelRes) },
             )
         }
         DescriptorRow(label = stringResource(R.string.stool_colour)) {
-            StoolColourPicker(selected = stool?.colour, onSelect = onColourSelect)
+            StoolSwatchPicker(
+                options = StoolColour.entries,
+                selected = stool?.colours.orEmpty(),
+                onToggle = onColourToggle,
+                label = { stringResource(it.labelRes) },
+                swatch = { colour, size -> StoolSwatch(colour = colour, size = size) },
+            )
+        }
+        DescriptorRow(label = stringResource(R.string.stool_special_cases)) {
+            StoolSwatchPicker(
+                options = StoolSpecialCase.entries,
+                selected = stool?.specialCases.orEmpty(),
+                onToggle = onSpecialCaseToggle,
+                label = { stringResource(it.labelRes) },
+                swatch = { specialCase, size ->
+                    StoolSwatch(specialCase = specialCase, size = size)
+                },
+            )
         }
     }
 }
@@ -69,13 +90,15 @@ private fun StoolDescriptorsPreview() {
     WalkLoggerTheme {
         StoolDescriptors(
             stool = Stool(
-                passed = true,
-                quantity = StoolQuantity.NORMAL,
-                colour = StoolColour.MEDIUM_BROWN,
+                quantity = StoolQuantity.SMALL_NORMAL,
+                textures = listOf(StoolTexture.FIRM, StoolTexture.SOFT),
+                colours = listOf(StoolColour.MEDIUM_BROWN),
+                specialCases = listOf(StoolSpecialCase.MUCUS),
             ),
             onQuantitySelect = {},
-            onTextureSelect = {},
-            onColourSelect = {},
+            onTextureToggle = {},
+            onColourToggle = {},
+            onSpecialCaseToggle = {},
             modifier = Modifier.padding(AppSpacing.lg),
         )
     }

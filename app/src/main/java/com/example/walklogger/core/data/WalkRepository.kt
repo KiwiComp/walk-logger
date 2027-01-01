@@ -1,7 +1,7 @@
 package com.example.walklogger.core.data
 
 import com.example.walklogger.core.model.Equipment
-import com.example.walklogger.core.model.Stool
+import com.example.walklogger.core.model.StoolAnswer
 import com.example.walklogger.core.model.Walk
 import kotlinx.coroutines.flow.Flow
 
@@ -33,9 +33,9 @@ interface WalkRepository {
     suspend fun updateNotes(walkId: Long, notes: String)
 
     /** Replaces the stool answer of the walk with [walkId]; used while a walk is still in progress. */
-    suspend fun updateStool(walkId: Long, stool: Stool?)
+    suspend fun updateStool(walkId: Long, stool: StoolAnswer?)
 
     /** Ends the walk with [walkId] now, storing its last [notes] and [stool] in the same transaction. */
-    suspend fun endWalk(walkId: Long, notes: String, stool: Stool?)
+    suspend fun endWalk(walkId: Long, notes: String, stool: StoolAnswer?)
     suspend fun deleteWalk(id: Long)
 }

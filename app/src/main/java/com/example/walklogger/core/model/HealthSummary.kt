@@ -15,9 +15,10 @@ data class HealthSummary(
 data class ConcernCount(val concern: MedicalConcern, val walkCount: Int, val lastDate: LocalDate)
 
 fun List<Walk>.healthSummary(zone: ZoneId): HealthSummary {
-    val stoolCount = count { it.stool?.passed == true }
+    val stoolCount = sumOf { walk -> walk.stool?.stools?.size ?: 0 }
     val dayCount = distinctBy { it.startDate(zone) }.size
-    val textures = mapNotNull { it.stool?.texture }.groupingBy { it }.eachCount()
+    val textures = flatMap { walk -> walk.stool?.stools.orEmpty().flatMap { it.textures } }
+        .groupingBy { it }.eachCount()
     return HealthSummary(
         concerns = flatMap { walk -> walk.medicalConcerns.map { it to walk.startDate(zone) } }
             .groupBy({ (concern, _) -> concern }, { (_, date) -> date })

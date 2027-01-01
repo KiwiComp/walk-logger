@@ -18,7 +18,7 @@ class HealthSummaryTest {
     private fun walk(
         date: LocalDate = day,
         concerns: List<MedicalConcern> = emptyList(),
-        stool: Stool? = null,
+        stool: StoolAnswer? = null,
         hour: Int = 9,
     ): Walk {
         val start = date.atTime(hour, 0).atZone(zone).toInstant().toEpochMilli()
@@ -58,12 +58,12 @@ class HealthSummaryTest {
 
     @Test
     fun `stools are averaged over the days with walks, also those without any stool`() {
-        val passed = Stool(passed = true)
+        val passed = StoolAnswer(listOf(Stool()))
         val health = listOf(
             walk(day, stool = passed, hour = 7),
             walk(day, stool = passed, hour = 12),
             walk(day, stool = passed, hour = 18),
-            walk(day.minusDays(1), stool = Stool(passed = false)),
+            walk(day.minusDays(1), stool = StoolAnswer(emptyList())),
             walk(day.minusDays(9), stool = null),
             walk(day.minusDays(10), stool = passed),
         ).healthSummary(zone)
@@ -71,18 +71,31 @@ class HealthSummaryTest {
     }
 
     @Test
+    fun `every stool of a walk counts, with its textures`() {
+        val twice = StoolAnswer(
+            listOf(
+                Stool(textures = listOf(StoolTexture.FIRM)),
+                Stool(textures = listOf(StoolTexture.FIRM, StoolTexture.SOFT)),
+            ),
+        )
+        val health = listOf(walk(stool = twice)).healthSummary(zone)
+        assertEquals(2.0, health.averageStoolsPerDay)
+        assertEquals(mapOf(StoolTexture.FIRM to 2, StoolTexture.SOFT to 1), health.stoolTextures)
+    }
+
+    @Test
     fun `walks without any stool have no average`() {
-        val health = listOf(walk(stool = Stool(passed = false)), walk()).healthSummary(zone)
+        val health = listOf(walk(stool = StoolAnswer(emptyList())), walk()).healthSummary(zone)
         assertNull(health.averageStoolsPerDay)
     }
 
     @Test
     fun `textures go from hard to liquid, leaving out stools without one`() {
         val health = listOf(
-            walk(stool = Stool(passed = true, texture = StoolTexture.LIQUID)),
-            walk(stool = Stool(passed = true, texture = StoolTexture.FIRM)),
-            walk(stool = Stool(passed = true, texture = StoolTexture.FIRM)),
-            walk(stool = Stool(passed = true)),
+            walk(stool = StoolAnswer(listOf(Stool(textures = listOf(StoolTexture.LIQUID))))),
+            walk(stool = StoolAnswer(listOf(Stool(textures = listOf(StoolTexture.FIRM))))),
+            walk(stool = StoolAnswer(listOf(Stool(textures = listOf(StoolTexture.FIRM))))),
+            walk(stool = StoolAnswer(listOf(Stool()))),
         ).healthSummary(zone)
         assertEquals(
             listOf(StoolTexture.FIRM to 2, StoolTexture.LIQUID to 1),

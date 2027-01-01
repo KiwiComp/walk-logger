@@ -5,11 +5,13 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.example.walklogger.core.database.entity.StoolEventEntity
 import com.example.walklogger.core.database.entity.WalkBehaviourIssueEntity
 import com.example.walklogger.core.database.entity.WalkEntity
 import com.example.walklogger.core.database.entity.WalkMedicalConcernEntity
 import com.example.walklogger.core.model.StoolColour
 import com.example.walklogger.core.model.StoolQuantity
+import com.example.walklogger.core.model.StoolSpecialCase
 import com.example.walklogger.core.model.StoolTexture
 import kotlinx.coroutines.flow.Flow
 
@@ -18,27 +20,29 @@ interface WalkDao {
 
     @Transaction
     @Query("SELECT * FROM walks ORDER BY startTime DESC")
-    fun observeWalks(): Flow<List<WalkWithBehaviourIssuesAndMedicalConcerns>>
+    fun observeWalks(): Flow<List<WalkWithDetails>>
 
     @Transaction
     @Query("SELECT * FROM walks WHERE id = :id")
-    fun observeWalk(id: Long): Flow<WalkWithBehaviourIssuesAndMedicalConcerns?>
+    fun observeWalk(id: Long): Flow<WalkWithDetails?>
 
     @Transaction
     @Query("SELECT * FROM walks WHERE endTime IS NULL LIMIT 1")
-    fun observeActiveWalk(): Flow<WalkWithBehaviourIssuesAndMedicalConcerns?>
+    fun observeActiveWalk(): Flow<WalkWithDetails?>
 
     @Insert
     suspend fun insertWalk(walk: WalkEntity): Long
 
-    /** Inserts the walk and the issues and concerns ticked on it as one unit. */
+    /** Inserts the walk with its issues, concerns and stools as one unit. */
     @Transaction
     suspend fun insertWalk(
         walk: WalkEntity,
         behaviourIssueIds: List<Long>,
         medicalConcernIds: List<Long>,
+        stools: List<StoolEventEntity>,
     ): Long {
         val id = insertWalk(walk)
+        if (stools.isNotEmpty()) insertStools(stools.map { it.copy(walkId = id) })
         insertWalkBehaviourIssues(
             behaviourIssueIds.map {
                 WalkBehaviourIssueEntity(walkId = id, behaviourIssueId = it)
@@ -62,18 +66,21 @@ interface WalkDao {
     suspend fun shiftRoute(walkId: Long, shiftMillis: Long)
 
     /**
-     * Replaces the walk row and its ticked issues and concerns as one unit, moving its route points by
-     * [routeShiftMillis] in the same transaction so the walk and its route never end up on different days.
+     * Replaces the walk row with its ticked issues, concerns and stools as one unit, moving its route points
+     * by [routeShiftMillis] in the same transaction so the walk and its route never end up on different days.
      */
     @Transaction
     suspend fun updateWalk(
         walk: WalkEntity,
         behaviourIssueIds: List<Long>,
         medicalConcernIds: List<Long>,
+        stools: List<StoolEventEntity>,
         routeShiftMillis: Long,
     ) {
         updateWalkRow(walk)
         if (routeShiftMillis != 0L) shiftRoute(walk.id, routeShiftMillis)
+        deleteStools(walk.id)
+        if (stools.isNotEmpty()) insertStools(stools.map { it.copy(walkId = walk.id) })
         deleteWalkBehaviourIssues(walk.id)
         insertWalkBehaviourIssues(
             behaviourIssueIds.map {
@@ -103,17 +110,22 @@ interface WalkDao {
     @Query("UPDATE walks SET notes = :notes WHERE id = :id")
     suspend fun updateNotes(id: Long, notes: String)
 
-    @Query(
-        "UPDATE walks SET stoolPassed = :passed, stoolQuantity = :quantity, " +
-            "stoolTexture = :texture, stoolColour = :colour WHERE id = :id",
-    )
-    suspend fun updateStool(
-        id: Long,
-        passed: Boolean?,
-        quantity: StoolQuantity?,
-        texture: StoolTexture?,
-        colour: StoolColour?,
-    )
+    @Query("UPDATE walks SET stoolPassed = :passed WHERE id = :id")
+    suspend fun updateStoolPassed(id: Long, passed: Boolean?)
+
+    @Query("DELETE FROM stool_events WHERE walkId = :walkId")
+    suspend fun deleteStools(walkId: Long)
+
+    @Insert
+    suspend fun insertStools(stools: List<StoolEventEntity>)
+
+    /** Stores the stool answer and its stools as one unit. */
+    @Transaction
+    suspend fun replaceStool(id: Long, passed: Boolean?, stools: List<StoolEventEntity>) {
+        updateStoolPassed(id, passed)
+        deleteStools(id)
+        if (stools.isNotEmpty()) insertStools(stools.map { it.copy(walkId = id) })
+    }
 
     @Query("UPDATE walks SET endTime = :endTime WHERE id = :id")
     suspend fun updateEndTime(id: Long, endTime: Long)
@@ -124,13 +136,11 @@ interface WalkDao {
         id: Long,
         notes: String,
         passed: Boolean?,
-        quantity: StoolQuantity?,
-        texture: StoolTexture?,
-        colour: StoolColour?,
+        stools: List<StoolEventEntity>,
         endTime: Long,
     ) {
         updateNotes(id, notes)
-        updateStool(id, passed, quantity, texture, colour)
+        replaceStool(id, passed, stools)
         updateEndTime(id, endTime)
     }
 

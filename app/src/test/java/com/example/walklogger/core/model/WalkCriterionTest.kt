@@ -16,7 +16,7 @@ class WalkCriterionTest {
         rating: Int? = null,
         equipment: Equipment? = null,
         weather: WalkWeather? = null,
-        stool: Stool? = null,
+        stool: StoolAnswer? = null,
     ) = Walk(
         id = id,
         dogId = 1,
@@ -100,8 +100,27 @@ class WalkCriterionTest {
     }
 
     @Test
+    fun `one unusual colour or special case among the stools is enough`() {
+        val brown = Stool(colours = listOf(StoolColour.MEDIUM_BROWN))
+        val walks = listOf(
+            walk(id = 1, stool = StoolAnswer(listOf(brown))),
+            walk(
+                id = 2,
+                stool = StoolAnswer(listOf(brown, Stool(colours = listOf(StoolColour.BLACK)))),
+            ),
+            walk(
+                id = 3,
+                stool = StoolAnswer(
+                    listOf(brown.copy(specialCases = listOf(StoolSpecialCase.MUCUS))),
+                ),
+            ),
+        )
+        assertEquals(listOf(2L, 3L), walks.idsMatching(WalkCriterion.UnusualStoolColour))
+    }
+
+    @Test
     fun `a walk without the logged detail never matches`() {
-        val walks = listOf(walk(id = 1), walk(id = 2, stool = Stool(passed = true)))
+        val walks = listOf(walk(id = 1), walk(id = 2, stool = StoolAnswer(listOf(Stool()))))
         listOf(
             WalkCriterion.Rated(4),
             WalkCriterion.WithEquipment(Equipment.COLLAR),
